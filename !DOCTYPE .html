@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>新加坡 5天4夜 家庭專屬手冊</title>
+  
+  <!-- PWA Meta Tags for iOS & Android Home Screen Installation -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="新加坡家庭遊" />
+  <meta name="theme-color" content="#0F172A" />
+  
+  <!-- Embedded PWA Manifest -->
+  <link rel="manifest" href='data:application/manifest+json;utf8,{"name":"新加坡5天4夜家庭專屬手冊","short_name":"新加坡家庭遊","start_url":".","display":"standalone","background_color":"#F8FAFC","theme_color":"#0F172A","icons":[{"src":"https://placehold.co/192x192/0F172A/FFFFFF?text=SG+Trip","sizes":"192x192","type":"image/png"}]}' />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            marina: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            resort: {
+              bg: '#F8FAFC',
+              teal: '#0D9488',
+              tealDark: '#0F766E',
+              gold: '#D97706',
+              goldLight: '#FEF3C7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base font scaling for Elder-Friendly Mode */
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+    html.elder-mode {
+      font-size: 19.5px;
+    }
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 5.5rem;
+    }
+    /* Custom scrollbar hiding for horizontal tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Drag-and-drop highlight styling */
+    .drop-zone-active {
+      border-color: #0D9488 !important;
+      background-color: #F0FDFA !important;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+    }
+    .dragging-item {
+      opacity: 0.5;
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-200 selection:text-marina-900">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 bg-marina-900 text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-resort-teal flex items-center justify-center font-black text-white text-lg shadow-inner shrink-0">
+          🇸🇬
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-wide">新加坡 5天4夜 家庭手冊</h1>
+          <p class="text-xs text-slate-300">4人同行・Furama City Centre</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Font Size Toggle (Standard / Elder Mode) -->
+        <button id="fontToggleBtn" onclick="toggleElderMode()" class="px-3 py-2 rounded-xl bg-marina-800 hover:bg-marina-700 border border-slate-600 text-xs sm:text-sm font-bold text-amber-300 transition flex items-center gap-1 shadow">
+          <span id="fontToggleIcon">🔍</span>
+          <span id="fontToggleText">長輩大字</span>
+        </button>
+
+        <!-- One-Tap Back to Hotel Button -->
+        <button onclick="openHotelModal()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-1 animate-pulse">
+          <span>🏨</span>
+          <span>回飯店</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PWA Install Banner (Dismissible) -->
+  <div id="pwaBanner" class="bg-teal-50 border-b border-teal-200 px-4 py-2.5 text-xs sm:text-sm text-teal-900">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <p class="leading-snug">
+        <span class="font-bold">📲 變成手機 APP：</span> 點擊瀏覽器「分享 / 選單」➔ 選擇 <span class="font-bold underline">「加入主畫面」</span>，離線也能隨時看行程與叫車卡！
+      </p>
+      <button onclick="document.getElementById('pwaBanner').remove()" class="text-teal-700 hover:text-teal-950 font-bold px-2 py-1 rounded-lg">✕</button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4">
+
+    <!-- ==================== TAB 1: 行程規劃 (ITINERARY & DRAG/TAP POOL) ==================== -->
+    <section id="tab-itinerary" class="tab-section space-y-4">
+      
+      <!-- Day Selector Pills -->
+      <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1.5" id="dayTabsContainer">
+          <!-- Day buttons rendered via JS -->
+        </div>
+        <button onclick="openResetModal()" class="text-xs text-slate-500 hover:text-rose-600 font-medium px-2.5 py-2 rounded-xl hover:bg-slate-100 shrink-0 transition">
+          ↺ 重設預設
+        </button>
+      </div>
+
+      <!-- Two-Column Layout on Desktop, Stacked on Mobile -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        
+        <!-- Left/Top: Active Day Timeline (Drop Zone) -->
+        <div class="lg:col-span-7 space-y-3">
+          <div id="dayDropZone" 
+               ondragover="handleDragOver(event)" 
+               ondragleave="handleDragLeave(event)" 
+               ondrop="handleDrop(event)"
+               class="bg-white rounded-2xl p-4 shadow-sm border-2 border-slate-200 transition-all min-h-[320px]">
+            
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <h2 id="currentDayTitle" class="text-lg sm:text-xl font-black text-marina-900">Day 1 行程表</h2>
+                <p id="currentDaySubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊下方「+ 自訂」或從右側推薦池拖曳/點選加入</p>
+              </div>
+              <button onclick="openAddCustomModal()" class="px-3 py-2 rounded-xl bg-marina-900 hover:bg-marina-800 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
+                + 自訂行程
+              </button>
+            </div>
+
+            <!-- Timeline Items List -->
+            <div id="timelineContainer" class="space-y-3">
+              <!-- Rendered via JS -->
+            </div>
+
+            <!-- Empty / Drop Hint Box -->
+            <div id="dropHintBox" class="mt-4 border-2 border-dashed border-slate-300 rounded-xl p-4 text-center text-slate-400 text-xs sm:text-sm">
+              ⬇️ 可將「推薦景點與美食池」的卡片<b>拖曳到此處</b>，或直接點擊卡片上的 <b>「+ 加入 Day <span id="hintDayNum">1</span>」</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right/Bottom: Recommended Attractions & Bak Kut Teh Pool -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-base sm:text-lg font-black text-marina-900 flex items-center gap-1.5">
+              <span>🧭</span> 推薦景點與肉骨茶待選池
+            </h3>
+            <span class="text-xs bg-teal-100 text-teal-800 font-bold px-2.5 py-0.5 rounded-full">可拖曳 / 點擊加入</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">還沒決定 Day 1、3、5 怎麼排？隨時把想去的景點或肉骨茶名店加入當天行程！</p>
+
+          <!-- Filter Pills -->
+          <div class="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar">
+            <button onclick="filterPool('all')" id="poolFilter-all" class="pool-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-marina-900 text-white">全部 (8)</button>
+            <button onclick="filterPool('attraction')" id="poolFilter-attraction" class="pool-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">必訪景點 (5)</button>
+            <button onclick="filterPool('food')" id="poolFilter-food" class="pool-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">三大肉骨茶 (3)</button>
+          </div>
+
+          <!-- Draggable Pool Cards -->
+          <div id="poolContainer" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 餐廳訂位與菜單攻略 (RESTAURANTS & MENUS) ==================== -->
+    <section id="tab-restaurants" class="tab-section hidden space-y-4">
+      <div class="bg-marina-900 text-white rounded-2xl p-4 shadow-sm">
+        <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+          <span>🍽️</span> 餐廳訂位資訊與必點菜單攻略
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+          包含 Day 2 高空義式餐廳 LAVO，以及新加坡最負盛名的「三大潮州肉骨茶」完整資訊與推薦菜色。
+        </p>
+      </div>
+
+      <div id="restaurantCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 四人公費與分帳本 (EXPENSE TRACKER) ==================== -->
+    <section id="tab-expenses" class="tab-section hidden space-y-4">
+      
+      <!-- Summary & Exchange Rate Card -->
+      <div class="bg-gradient-to-br from-marina-900 to-marina-800 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3 mb-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black">💰 四人家庭公費與記帳本</h2>
+            <p class="text-xs text-slate-300">自動換算新幣 (SGD) 與台幣 (TWD)</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-marina-700 px-3 py-1.5 rounded-xl border border-slate-600">
+            <label for="exchangeRateInput" class="text-xs text-amber-300 font-bold">1 SGD =</label>
+            <input type="number" id="exchangeRateInput" step="0.1" value="24.2" onchange="updateExchangeRate(this.value)"
+                   class="w-16 bg-marina-900 text-white text-center font-bold text-sm rounded-lg px-1.5 py-0.5 border border-slate-500 focus:outline-none focus:border-teal-400" />
+            <span class="text-xs text-slate-300">TWD</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white/10 rounded-xl p-2.5">
+            <p class="text-xs text-slate-300">總花費 (SGD)</p>
+            <p id="totalSgdDisplay" class="text-lg sm:text-2xl font-black text-teal-300 mt-0.5">$0.00</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-2.5">
+            <p class="text-xs text-slate-300">約合台幣 (TWD)</p>
+            <p id="totalTwdDisplay" class="text-lg sm:text-2xl font-black text-amber-300 mt-0.5">NT$0</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-2.5">
+            <p class="text-xs text-slate-300">每人平均 (4人)</p>
+            <p id="perPersonDisplay" class="text-lg sm:text-2xl font-black text-white mt-0.5">$0.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Expense Form -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <h3 class="font-bold text-base text-marina-900 mb-3">+ 新增一筆消費</h3>
+        <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input type="text" id="expName" required placeholder="項目名稱（如：LAVO晚餐、Grab計程車）"
+                 class="sm:col-span-4 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+          <input type="number" id="expAmount" step="0.01" min="0.1" required placeholder="金額 (SGD)"
+                 class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+          <select id="expCategory" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-600">
+            <option value="餐飲">🍽️ 餐飲</option>
+            <option value="交通">🚕 交通</option>
+            <option value="門票">🎟️ 門票</option>
+            <option value="購物">🛍️ 購物</option>
+          </select>
+          <select id="expPayer" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-600">
+            <option value="公費池">💼 公費池</option>
+            <option value="爸爸">👨 爸爸</option>
+            <option value="媽媽">👩 媽媽</option>
+            <option value="我">🧑 我</option>
+            <option value="家人4">👧 家人4</option>
+          </select>
+          <button type="submit" class="sm:col-span-1 bg-resort-teal hover:bg-resort-tealDark text-white font-bold py-2.5 px-3 rounded-xl text-sm shadow transition">
+            記帳
+          </button>
+        </form>
+      </div>
+
+      <!-- Expense History List -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-marina-900">消費明細紀錄</h3>
+          <span id="expenseCountBadge" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-bold">0 筆</span>
+        </div>
+        <div id="expenseListContainer" class="divide-y divide-slate-100">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 行前清單與憑證備忘 (CHECKLIST & WALLET) ==================== -->
+    <section id="tab-checklist" class="tab-section hidden space-y-4">
+      
+      <!-- Critical Reminder Banner -->
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-2xl shadow-sm">
+        <h3 class="font-black text-amber-900 text-base flex items-center gap-1.5">
+          <span>⚠️</span> 家庭出遊重要提醒
+        </h3>
+        <ul class="text-xs sm:text-sm text-amber-800 mt-1.5 space-y-1 list-disc list-inside">
+          <li><b>Day 2 金沙賭場：</b> 四人都必須攜帶<b>「實體護照正本」</b>（不可用手機照片），穿著整齊（禁拖鞋/背心/短褲）。</li>
+          <li><b>Day 4 夜間動物園：</b> 當天 <b>17:30</b> 務必上官網免費預約 20:30「夜精靈表演秀」座位！</li>
+        </ul>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Interactive Family Checklist -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-black text-marina-900">✅ 4人行前檢查清單</h2>
+            <span id="checklistProgress" class="text-xs font-bold bg-teal-100 text-teal-800 px-2.5 py-1 rounded-full">0 / 0</span>
+          </div>
+
+          <div class="flex gap-2 mb-3">
+            <input type="text" id="newCheckInput" placeholder="新增檢查項目（如：常備腸胃藥）"
+                   class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+            <button onclick="addCheckItem()" class="px-3.5 py-2 rounded-xl bg-marina-900 text-white text-sm font-bold hover:bg-marina-800">
+              新增
+            </button>
+          </div>
+
+          <div id="checklistContainer" class="space-y-2">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Booking Codes & Emergency Contacts -->
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <h2 class="text-lg font-black text-marina-900 mb-1">🎟️ 訂位代號與票券備忘錄</h2>
+            <p class="text-xs text-slate-500 mb-2">可貼上 LAVO 訂位代號、動物園門票編號、班機資訊（自動儲存於本機）</p>
+            <textarea id="ticketNotesArea" rows="6" oninput="saveTicketNotes(this.value)"
+                      placeholder="範例：&#10;• 航班去程：CI753 08:25 桃園 ➔ 13:10 樟宜&#10;• LAVO 訂位代號：#SG88291 (17:45 四位)&#10;• 夜間動物園門票：已存於手機相簿「新加坡」資料夾"
+                      class="w-full p-3 rounded-xl border border-slate-300 text-sm leading-relaxed focus:outline-none focus:border-teal-600 bg-slate-50"></textarea>
+            <p id="notesSavedToast" class="text-xs text-teal-600 font-bold mt-1 opacity-0 transition-opacity">✓ 已自動儲存至手機</p>
+          </div>
+
+          <!-- Singapore Emergency Contacts -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <h3 class="font-black text-base text-marina-900 mb-2.5">🆘 新加坡緊急聯絡資訊</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm">
+              <a href="tel:+6565333888" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex flex-col">
+                <span class="text-slate-500 text-xs">富麗華飯店櫃檯</span>
+                <span class="font-bold text-marina-900">+65 6533 3888</span>
+              </a>
+              <a href="tel:+6565000100" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex flex-col">
+                <span class="text-slate-500 text-xs">駐新加坡台北代表處</span>
+                <span class="font-bold text-marina-900">+65 6500 0100</span>
+              </a>
+              <a href="tel:999" class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 flex flex-col">
+                <span class="text-rose-600 text-xs">新加坡報警專線</span>
+                <span class="font-black text-rose-800">999</span>
+              </a>
+              <a href="tel:995" class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 flex flex-col">
+                <span class="text-rose-600 text-xs">新加坡救護車 / 火警</span>
+                <span class="font-black text-rose-800">995</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar (Mobile-First 4 Tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <div class="max-w-5xl mx-auto grid grid-cols-4 h-16 sm:h-18">
+      <button onclick="switchTab('itinerary')" id="nav-itinerary" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-resort-teal font-bold border-t-2 border-resort-teal">
+        <span class="text-xl leading-none">🗓️</span>
+        <span class="text-xs">行程規劃</span>
+      </button>
+      <button onclick="switchTab('restaurants')" id="nav-restaurants" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-marina-900 font-medium border-t-2 border-transparent">
+        <span class="text-xl leading-none">🍲</span>
+        <span class="text-xs">餐廳菜單</span>
+      </button>
+      <button onclick="switchTab('expenses')" id="nav-expenses" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-marina-900 font-medium border-t-2 border-transparent">
+        <span class="text-xl leading-none">💰</span>
+        <span class="text-xs">四人記帳</span>
+      </button>
+      <button onclick="switchTab('checklist')" id="nav-checklist" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-marina-900 font-medium border-t-2 border-transparent">
+        <span class="text-xl leading-none">🎒</span>
+        <span class="text-xs">行前清單</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: ONE-TAP BACK TO HOTEL (SOS TAXI CARD) ==================== -->
+  <div id="hotelModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-[fadeIn_0.2s_ease-out]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏨</span>
+          <h3 class="text-lg font-black text-marina-900">一鍵回飯店・計程車司機卡</h3>
+        </div>
+        <button onclick="closeModal('hotelModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+      </div>
+
+      <!-- Large High-Contrast Taxi Card for Driver -->
+      <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 text-center space-y-2">
+        <p class="text-xs font-bold text-amber-800 uppercase tracking-wider">請出示此畫面給計程車司機看</p>
+        <p class="text-base font-bold text-slate-700">Please take us to:</p>
+        <p class="text-2xl sm:text-3xl font-black text-marina-900 leading-tight">Furama City Centre</p>
+        <p class="text-base font-bold text-marina-800">新加坡富麗華城市中心飯店</p>
+        <div class="bg-white rounded-xl p-2.5 border border-amber-200 mt-2">
+          <p class="text-lg font-black text-rose-700 select-all">60 Eu Tong Sen St, Singapore 059804</p>
+          <p class="text-xs text-slate-500 mt-0.5">(Chinatown / Clarke Quay Area)</p>
+        </div>
+      </div>
+
+      <div class="text-xs sm:text-sm text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl">
+        <p><b>電話：</b> <a href="tel:+6565333888" class="text-teal-700 font-bold underline">+65-65333888</a></p>
+        <p><b>信箱：</b> citycentre@furama.com</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <a href="https://www.google.com/maps/search/?api=1&query=Furama+City+Centre+60+Eu+Tong+Sen+St+Singapore+059804" target="_blank" rel="noopener noreferrer"
+           class="py-3 px-4 rounded-xl bg-resort-teal hover:bg-resort-tealDark text-white font-bold text-center text-sm shadow transition flex items-center justify-center gap-1.5">
+          <span>🗺️</span> Google 導航
+        </a>
+        <button onclick="copyHotelAddress()" class="py-3 px-4 rounded-xl bg-marina-900 hover:bg-marina-800 text-white font-bold text-sm shadow transition flex items-center justify-center gap-1.5">
+          <span>📋</span> <span id="copyAddrBtnText">複製英文地址</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD / EDIT ITINERARY ITEM ==================== -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="itemModalTitle" class="text-lg font-black text-marina-900">編輯行程項目</h3>
+        <button onclick="closeModal('itemModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+      </div>
+
+      <form onsubmit="saveItineraryItem(event)" class="space-y-3">
+        <input type="hidden" id="editItemId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">時間區段（例如：14:00 - 16:00）</label>
+          <input type="text" id="editItemTime" required placeholder="14:00 - 16:00"
+                 class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">景點 / 餐廳名稱</label>
+          <input type="text" id="editItemTitle" required placeholder="輸入名稱"
+                 class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">地點 / 地址</label>
+          <input type="text" id="editItemLocation" placeholder="輸入地址或區域"
+                 class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">家庭備註與提醒</label>
+          <textarea id="editItemNote" rows="3" placeholder="輸入訂位提醒、交通方式或必吃推薦"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('itemModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">取消</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-resort-teal hover:bg-resort-tealDark text-white font-bold text-sm shadow">儲存行程</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: RESET CONFIRMATION ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
+      <div class="text-4xl">🔄</div>
+      <h3 class="text-lg font-black text-marina-900">確定要重設為預設行程嗎？</h3>
+      <p class="text-xs sm:text-sm text-slate-600">這將會還原 Day 1 至 Day 5 的初始設定（保留 Day 2 LAVO/水舞/賭場 與 Day 4 夜間動物園）。</p>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button onclick="closeModal('resetModal')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-slate-700">取消</button>
+        <button onclick="confirmResetItinerary()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 font-bold text-sm text-white">確定重設</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-marina-900 text-white px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <span>✨</span>
+    <span id="toastMessage">已加入行程</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // -------------------- 1. DATA DEFINITIONS --------------------
+    const DEFAULT_ITINERARY = {
+      1: [
+        {
+          id: 'd1-1',
+          time: '14:00 - 15:30',
+          title: '抵達新加坡 & 飯店 Check-in',
+          location: 'Furama City Centre (60 Eu Tong Sen St)',
+          note: '辦理入住、放行李稍作休息。可從旁邊「推薦景點與肉骨茶待選池」拖曳或點選加入下午/晚餐行程！',
+          badge: '住宿大本營'
+        }
+      ],
+      2: [
+        {
+          id: 'd2-1',
+          time: '17:45 - 19:30',
+          title: 'LAVO Coastal Italian Restaurant & Rooftop Bar',
+          location: '金沙酒店 1 號塔樓 57 樓 (Marina Bay Sands Tower 1)',
+          note: '【黃金夕陽+夜景時段】建議提前上官網訂位 17:45！9人以下每人低消 SGD 30。嚴格服裝規定：禁止穿拖鞋、無袖背心或過短褲裝。',
+          badge: '已鎖定晚餐'
+        },
+        {
+          id: 'd2-2',
+          time: '20:00 - 20:15',
+          title: 'Spectra - A Light & Water Show (金沙水舞秀)',
+          location: '金沙購物商城戶外水舞廣場 (Event Plaza)',
+          note: '19:30 結帳下樓穿越商場，建議 19:45 前抵達木棧道中央靠前排卡位，每場約 15 分鐘。',
+          badge: '必看表演'
+        },
+        {
+          id: 'd2-3',
+          time: '20:20 - 22:00',
+          title: 'Marina Bay Sands Casino (金沙酒店賭場)',
+          location: '濱海灣金沙娛樂城 B1/L1',
+          note: '⚠️ 務必攜帶四人「實體護照正本」查驗（不可用手機照片）！需年滿 21 歲、服裝整齊，外國旅客免費入場。',
+          badge: '帶實體護照'
+        }
+      ],
+      3: [],
+      4: [
+        {
+          id: 'd4-1',
+          time: '17:30 - 18:30',
+          title: '出發前往新加坡夜間野生動物園',
+          location: '80 Mandai Lake Rd, Singapore 729826',
+          note: '⏰ 17:30 準時開啟官網線上免費預約「夜精靈表演秀」座位！建議搭乘 Grab 四人共乘直達（車程約 40 分鐘），抵達後先在入口處餐廳用餐。',
+          badge: '17:30搶預約'
+        },
+        {
+          id: 'd4-2',
+          time: '19:15 - 22:30',
+          title: '夜間野生動物園 & 20:30 夜精靈表演秀',
+          location: 'Night Safari (Creatures of the Night)',
+          note: '19:15 入園先搭遊園導覽車 (Tram) 繞行一圈，20:10 前往劇場排隊看 20:30 夜精靈秀。記得攜帶防蚊液與薄外套！',
+          badge: '重點行程'
+        }
+      ],
+      5: [
+        {
+          id: 'd5-1',
+          time: '11:00 - 12:00',
+          title: '飯店退房 & 寄放行李',
+          location: 'Furama City Centre',
+          note: '退房後可將大件行李寄放櫃檯，或直接前往樟宜機場「星耀樟宜」逛街吃美食。',
+          badge: '回程日'
+        }
+      ]
+    };
+
+    const RECOMMENDED_POOL = [
+      {
+        id: 'pool-merlion',
+        category: 'attraction',
+        icon: '🦁',
+        title: '魚尾獅公園 (Merlion Park)',
+        defaultTime: '09:30 - 10:30',
+        location: '1 Fullerton Rd, Singapore 049213',
+        note: '24小時開放，建議上午或傍晚拍照光線最美，可同時拍到金沙酒店全景。建議停留 1 小時。'
+      },
+      {
+        id: 'pool-gardens',
+        category: 'attraction',
+        icon: '🌳',
+        title: '濱海灣花園 (Gardens by the Bay)',
+        defaultTime: '15:30 - 18:30',
+        location: '18 Marina Gardens Dr, Singapore 018953',
+        note: '花穹與雲霧林冷氣房超適合長輩避暑（09:00-21:00）；戶外超級樹燈光秀每晚 19:45 & 20:45 免費欣賞。'
+      },
+      {
+        id: 'pool-uss',
+        category: 'attraction',
+        icon: '🎢',
+        title: '新加坡環球影城 (Universal Studios)',
+        defaultTime: '10:00 - 18:00',
+        location: '8 Sentosa Gateway, Sentosa Island',
+        note: '營業時間約 10:00-19:00/20:00，建議安排一整天。必玩變形金剛、木乃伊復仇記、未來水世界表演。'
+      },
+      {
+        id: 'pool-chinatown',
+        category: 'attraction',
+        icon: '🏮',
+        title: '牛車水散步與麥士威熟食中心',
+        defaultTime: '10:00 - 13:00',
+        location: 'Chinatown / Maxwell Food Centre (飯店步行可達)',
+        note: '距離富麗華飯店步行僅 5-8 分鐘！必逛佛牙寺龍華院、寶塔街伴手禮、天天海南雞飯與老伴豆花。'
+      },
+      {
+        id: 'pool-jewel',
+        category: 'attraction',
+        icon: '💎',
+        title: '樟宜機場星耀樟宜 (Jewel Changi)',
+        defaultTime: '13:30 - 16:30',
+        location: '78 Airport Blvd, Singapore 819666',
+        note: '世界最高室內瀑布「雨漩渦」（11:00-22:00 整點有燈光秀），適合 Day 1 抵達或 Day 5 搭機前順遊採購。'
+      },
+      {
+        id: 'pool-songfa',
+        category: 'food',
+        icon: '🍲',
+        title: '松發肉骨茶 (新橋路總店)',
+        defaultTime: '12:00 - 13:30',
+        location: '11 New Bridge Rd, #01-01 (距離飯店步行5分鐘)',
+        note: '不接受訂位，現場排隊但翻桌極快！必點招牌龍骨湯、滷豬腳、五香卷、油條，免費無限續湯。'
+      },
+      {
+        id: 'pool-founder',
+        category: 'food',
+        icon: '🍲',
+        title: '發起人肉骨茶 (馬里士他路總店)',
+        defaultTime: '20:30 - 22:00',
+        location: '347 Balestier Rd, Singapore 329777',
+        note: '營業至深夜 23:45（宵夜首選），湯頭胡椒味濃厚、排骨軟嫩，店員會主動巡桌加湯。'
+      },
+      {
+        id: 'pool-ngahsio',
+        category: 'food',
+        icon: '🍲',
+        title: '黃亞細肉骨茶 (仰光路總店)',
+        defaultTime: '12:00 - 13:30',
+        location: '208 Rangoon Rd, Hong Building, Singapore 218453',
+        note: '營業時間 09:00-21:00，重胡椒辛香派代表！必點招牌上等排骨湯、傳統潮州滷豬手與麵線。'
+      }
+    ];
+
+    const RESTAURANTS_DATA = [
+      {
+        name: 'LAVO Coastal Italian Restaurant & Rooftop Bar',
+        tag: 'Day 2 晚餐首選・57樓高空景觀',
+        tagColor: 'bg-amber-100 text-amber-900',
+        location: '10 Bayfront Ave, Tower 1, Level 57, Marina Bay Sands',
+        hours: '週一至週六 11:00 - 00:00｜週日 12:00 - 00:00',
+        phone: '+65 6688 8591',
+        mapQuery: 'LAVO+Italian+Restaurant+And+Rooftop+Bar+Singapore',
+        bookingInfo: [
+          '強烈建議提前上官網 (taogroup.com) 線上訂位，預約 17:45～18:00 可同時看日落與夜景。',
+          '低消規定：9 人以下團體每位低消 SGD 30。',
+          '嚴格服裝規定 (Smart Casual)：禁止穿拖鞋、涼鞋、無袖背心或運動短褲入場。'
+        ],
+        menu: [
+          { item: '巨大神戶牛肉丸 (The Meatball)', price: 'SGD 42', desc: '1磅重和牛與義式香腸製成，搭配瑞可塔起司，四人分食必點招牌！' },
+          { item: '松露蘑菇披薩 (Truffle Mushroom Pizza)', price: 'SGD 38', desc: '現烤薄脆餅皮鋪滿黑松露醬與綜合野菇，香氣濃郁。' },
+          { item: '伏特加醬筆管麵 (Penne Alla Vodka)', price: 'SGD 34', desc: '經典義式番茄奶油醬汁，酸甜濃郁、長輩小孩都愛吃。' },
+          { item: '20層巧克力蛋糕 (20-Layer Chocolate Cake)', price: 'SGD 28', desc: '層層花生醬馬斯卡彭奶油夾心，份量巨大適合慶祝分享。' }
+        ],
+        avgCost: '人均約 SGD 65 - 100（視酒水而定）'
+      },
+      {
+        name: '松發肉骨茶 (Song Fa Bak Kut Teh)',
+        tag: '離飯店步行5分鐘・潮州白胡椒湯頭',
+        tagColor: 'bg-teal-100 text-teal-900',
+        location: '11 New Bridge Rd, #01-01, Singapore 059383（新橋路總店）',
+        hours: '每日 09:30 - 21:30',
+        phone: '+65 6533 6128',
+        mapQuery: 'Song+Fa+Bak+Kut+Teh+11+New+Bridge+Rd+Singapore',
+        bookingInfo: [
+          '不接受電話或網路訂位，一律現場排隊。',
+          '排隊時店員會先提供 QR Code 掃碼點餐，一入座立刻上菜，翻桌速度非常快（約 15-20 分鐘）。',
+          '距離富麗華飯店過馬路步行約 400 公尺，最推薦排在自由活動日！'
+        ],
+        menu: [
+          { item: '招牌龍骨湯 (Prime Spare Ribs Soup)', price: 'SGD 11.5', desc: '特選大塊豬龍骨肉質軟嫩脫骨，白胡椒湯頭清甜不油膩，可無限免費續湯！' },
+          { item: '排骨肉骨茶 (Pork Ribs Soup)', price: 'SGD 8.8', desc: '經典排骨份量適中，搭配蒜頭與胡椒清香超開胃。' },
+          { item: '滷豬腳 / 滷扣肉 (Braised Pig’s Trotter)', price: 'SGD 7.5', desc: '膠質豐富、滷汁鹹香入味不死鹹。' },
+          { item: '自製五香卷 & 油條', price: 'SGD 6.5 / 2.2', desc: '油條浸泡在熱騰騰肉骨茶湯裡吸滿湯汁是內行吃法！' }
+        ],
+        avgCost: '人均約 SGD 18 - 25'
+      },
+      {
+        name: '發起人肉骨茶 (Founder Bak Kut Teh)',
+        tag: '明星簽名牆名店・營業至深夜',
+        tagColor: 'bg-indigo-100 text-indigo-900',
+        location: '347 Balestier Rd, Singapore 329777（馬里士他路總店）',
+        hours: '每日 11:00 - 23:45（週二公休，出發前建議再確認）',
+        phone: '+65 6352 6192',
+        mapQuery: 'Founder+Bak+Kut+Teh+347+Balestier+Rd+Singapore',
+        bookingInfo: [
+          '一般時段不接受訂位，現場候位入座。',
+          '營業至凌晨 23:45，非常適合晚上逛完景點後搭計程車去吃宵夜。',
+          '周杰倫、林俊傑等眾多港台明星造訪過，牆上貼滿合照。'
+        ],
+        menu: [
+          { item: '發起人肉骨茶 (長排骨)', price: 'SGD 12.8', desc: '選用上等長豬肋排，肉厚多汁，胡椒與大蒜香氣非常濃厚。' },
+          { item: '滷軟骨 (Braised Soft Bone)', price: 'SGD 9.9', desc: '軟骨燉煮到入口即化，連長輩都能輕鬆咀嚼。' },
+          { item: '腰花湯 / 豬肝湯', price: 'SGD 8.5', desc: '現燙內臟脆嫩無腥味，搭配胡椒湯頭極為暖胃。' },
+          { item: '鹹菜 & 滷腐竹', price: 'SGD 3.5', desc: '解膩必備小菜，四個人點一桌超豐盛。' }
+        ],
+        avgCost: '人均約 SGD 20 - 28'
+      },
+      {
+        name: '黃亞細肉骨茶 (NG AH SIO Bak Kut Teh)',
+        tag: '重胡椒辛香派・老字號名店',
+        tagColor: 'bg-rose-100 text-rose-900',
+        location: '208 Rangoon Rd, Hong Building, Singapore 218453（仰光路總店）',
+        hours: '每日 09:00 - 21:00',
+        phone: '+65 6291 4537',
+        mapQuery: 'NG+AH+SIO+Bak+Kut+Teh+208+Rangoon+Rd+Singapore',
+        bookingInfo: [
+          '不接受訂位，現場排隊入座（靠近花拉公園站 Farrer Park MRT）。',
+          '湯頭屬於「重胡椒辣度」風格，喝起來非常過癮，若家人不敢吃辣建議選松發。'
+        ],
+        menu: [
+          { item: '招牌上等排骨湯 (Signature Pork Ribs)', price: 'SGD 10.8', desc: '兩根大排骨搭配超濃郁白胡椒蒜頭湯，辛香勁道十足。' },
+          { item: '傳統潮州滷豬手', price: 'SGD 9.8', desc: '秘製滷汁慢火燉煮，皮Q肉嫩。' },
+          { item: '麵線 (Mee Sua)', price: 'SGD 2.5', desc: '淋上肉骨茶湯汁的滑順麵線，代替白飯更有風味。' },
+          { item: '蜂蜜青檸凍', price: 'SGD 3.5', desc: '喝完重胡椒熱湯後，來一碗酸甜冰涼青檸凍完美收尾！' }
+        ],
+        avgCost: '人均約 SGD 18 - 25'
+      }
+    ];
+
+    const DEFAULT_CHECKLIST = [
+      { id: 'chk-1', text: '四人「實體護照正本」（Day 2 進金沙賭場必查！）', done: false },
+      { id: 'chk-2', text: '填寫新加坡電子入境卡 SG Arrival Card（抵達前3天內）', done: false },
+      { id: 'chk-3', text: '準備新幣現金 SGD 與開通海外刷卡/網卡漫遊', done: false },
+      { id: 'chk-4', text: 'Smart Casual 正式服裝與包鞋（Day 2 LAVO 餐廳與賭場規定）', done: false },
+      { id: 'chk-5', text: '防蚊液與薄外套（Day 4 夜間動物園與室內冷氣房必備）', done: false },
+      { id: 'chk-6', text: '英規三孔轉接頭（新加坡電壓 230V）', done: false }
+    ];
+
+    // -------------------- 2. STATE & STORAGE --------------------
+    let activeDay = 1;
+    let poolFilter = 'all';
+    let itinerary = JSON.parse(localStorage.getItem('sg_family_itinerary')) || JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+    let expenses = JSON.parse(localStorage.getItem('sg_family_expenses')) || [
+      { id: 'exp-demo-1', name: 'Airport Grab 機場接送 (4人座)', amount: 32.00, category: '交通', payer: '公費池' }
+    ];
+    let exchangeRate = parseFloat(localStorage.getItem('sg_family_rate')) || 24.2;
+    let checklist = JSON.parse(localStorage.getItem('sg_family_checklist')) || JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+    let isElderMode = localStorage.getItem('sg_family_elder') === 'true';
+
+    function saveAllState() {
+      localStorage.setItem('sg_family_itinerary', JSON.stringify(itinerary));
+      localStorage.setItem('sg_family_expenses', JSON.stringify(expenses));
+      localStorage.setItem('sg_family_rate', exchangeRate.toString());
+      localStorage.setItem('sg_family_checklist', JSON.stringify(checklist));
+    }
+
+    // -------------------- 3. INITIALIZATION --------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      if (isElderMode) {
+        document.documentElement.classList.add('elder-mode');
+        document.getElementById('fontToggleText').textContent = '標準字體';
+      }
+      document.getElementById('exchangeRateInput').value = exchangeRate;
+      document.getElementById('ticketNotesArea').value = localStorage.getItem('sg_family_notes') || '';
+
+      renderDayTabs();
+      renderTimeline();
+      renderPool();
+      renderRestaurants();
+      renderExpenses();
+      renderChecklist();
+    });
+
+    // -------------------- 4. UI & NAVIGATION CONTROLS --------------------
+    function toggleElderMode() {
+      isElderMode = !isElderMode;
+      document.documentElement.classList.toggle('elder-mode', isElderMode);
+      document.getElementById('fontToggleText').textContent = isElderMode ? '標準字體' : '長輩大字';
+      localStorage.setItem('sg_family_elder', isElderMode);
+      showToast(isElderMode ? '已切換為長輩大字版' : '已切換為標準字體');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-resort-teal', 'font-bold', 'border-resort-teal');
+        btn.classList.add('text-slate-500', 'font-medium', 'border-transparent');
+      });
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.classList.remove('text-slate-500', 'font-medium', 'border-transparent');
+      activeBtn.classList.add('text-resort-teal', 'font-bold', 'border-resort-teal');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('opacity-0');
+      setTimeout(() => banner.classList.add('opacity-0'), 2400);
+    }
+
+    function openHotelModal() {
+      document.getElementById('hotelModal').classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function copyHotelAddress() {
+      const addr = 'Furama City Centre, 60 Eu Tong Sen St, Singapore 059804';
+      const tempInput = document.createElement('input');
+      tempInput.value = addr;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const btnText = document.getElementById('copyAddrBtnText');
+      btnText.textContent = '已複製地址！';
+      showToast('已複製飯店英文地址');
+      setTimeout(() => { btnText.textContent = '複製英文地址'; }, 2000);
+    }
+
+    // -------------------- 5. ITINERARY & DRAG/TAP POOL --------------------
+    const DAY_LABELS = {
+      1: { short: 'Day 1', desc: '抵達新加坡・自由探索' },
+      2: { short: 'Day 2', desc: 'LAVO高空晚餐・水舞秀・賭場' },
+      3: { short: 'Day 3', desc: '自由探索（可從右側加入景點）' },
+      4: { short: 'Day 4', desc: '夜間動物園・20:30夜精靈秀' },
+      5: { short: 'Day 5', desc: '退房採購・星耀樟宜・返家' }
+    };
+
+    function renderDayTabs() {
+      const container = document.getElementById('dayTabsContainer');
+      container.innerHTML = [1, 2, 3, 4, 5].map(day => {
+        const isActive = day === activeDay;
+        const count = (itinerary[day] || []).length;
+        return `
+          <button onclick="selectDay(${day})"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0 ${
+                    isActive
+                      ? 'bg-resort-teal text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }">
+            <span>Day ${day}</span>
+            <span class="text-[11px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-600'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(day) {
+      activeDay = day;
+      renderDayTabs();
+      renderTimeline();
+      renderPool(); // Update "+ 加入 Day X" button labels
+    }
+
+    function renderTimeline() {
+      document.getElementById('currentDayTitle').textContent = `Day ${activeDay} 行程表`;
+      document.getElementById('currentDaySubtitle').textContent = DAY_LABELS[activeDay].desc;
+      document.getElementById('hintDayNum').textContent = activeDay;
+
+      const list = itinerary[activeDay] || [];
+      const container = document.getElementById('timelineContainer');
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 bg-slate-50 rounded-2xl border border-slate-100">
+            <p class="text-3xl mb-2">🗺️</p>
+            <p class="font-bold text-slate-700">Day ${activeDay} 目前還沒有安排行程</p>
+            <p class="text-xs text-slate-500 mt-1">請從「推薦景點與肉骨茶待選池」直接點擊加入！</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => `
+        <div class="relative bg-slate-50 hover:bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs transition group">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-marina-900 text-white text-xs font-bold tracking-wide">${item.time}</span>
+              ${item.badge ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">${item.badge}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1">
+              ${idx > 0 ? `<button onclick="moveItem(${idx}, -1)" title="上移" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-marina-900 text-xs">↑</button>` : ''}
+              ${idx < list.length - 1 ? `<button onclick="moveItem(${idx}, 1)" title="下移" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-marina-900 text-xs">↓</button>` : ''}
+              <button onclick="openEditItemModal('${item.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold">編輯</button>
+              <button onclick="removeItem('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-bold">移除</button>
+            </div>
+          </div>
+
+          <h4 class="font-black text-base text-marina-900">${item.title}</h4>
+          ${item.location ? `
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 text-xs text-teal-700 hover:text-teal-900 font-medium mt-1 underline">
+              <span>📍</span><span>${item.location}</span>
+            </a>
+          ` : ''}
+          ${item.note ? `<p class="text-xs sm:text-sm text-slate-600 mt-2 bg-white p-2.5 rounded-xl border border-slate-100 leading-relaxed">${item.note}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function filterPool(category) {
+      poolFilter = category;
+      document.querySelectorAll('.pool-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-marina-900', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById(`poolFilter-${category}`);
+      activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+      activeBtn.classList.add('bg-marina-900', 'text-white');
+      renderPool();
+    }
+
+    function renderPool() {
+      const container = document.getElementById('poolContainer');
+      const filtered = RECOMMENDED_POOL.filter(item => poolFilter === 'all' || item.category === poolFilter);
+
+      container.innerHTML = filtered.map(item => `
+        <div draggable="true"
+             ondragstart="handleDragStart(event, '${item.id}')"
+             ondragend="handleDragEnd(event)"
+             class="cursor-grab active:cursor-grabbing bg-slate-50 hover:bg-teal-50/50 border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition shadow-2xs">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2">
+              <span class="text-xl mt-0.5">${item.icon}</span>
+              <div>
+                <h4 class="font-bold text-sm text-marina-900 leading-snug">${item.title}</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">📍 ${item.location}</p>
+              </div>
+            </div>
+            <button onclick="addPoolItemToDay('${item.id}')"
+                    class="shrink-0 px-2.5 py-1.5 rounded-lg bg-resort-teal hover:bg-resort-tealDark text-white text-xs font-bold shadow-xs transition">
+              + 加入 Day ${activeDay}
+            </button>
+          </div>
+          <p class="text-xs text-slate-600 mt-2 leading-relaxed">${item.note}</p>
+        </div>
+      `).join('');
+    }
+
+    // HTML5 Drag-and-Drop Handlers
+    function handleDragStart(e, poolId) {
+      e.dataTransfer.setData('text/plain', poolId);
+      e.currentTarget.classList.add('dragging-item');
+    }
+
+    function handleDragEnd(e) {
+      e.currentTarget.classList.remove('dragging-item');
+      document.getElementById('dayDropZone').classList.remove('drop-zone-active');
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('dayDropZone').classList.add('drop-zone-active');
+    }
+
+    function handleDragLeave(e) {
+      document.getElementById('dayDropZone').classList.remove('drop-zone-active');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('dayDropZone').classList.remove('drop-zone-active');
+      const poolId = e.dataTransfer.getData('text/plain');
+      if (poolId) {
+        addPoolItemToDay(poolId);
+      }
+    }
+
+    function addPoolItemToDay(poolId) {
+      const poolItem = RECOMMENDED_POOL.find(p => p.id === poolId);
+      if (!poolItem) return;
+
+      const newItem = {
+        id: 'item-' + Date.now(),
+        time: poolItem.defaultTime,
+        title: `${poolItem.icon} ${poolItem.title}`,
+        location: poolItem.location,
+        note: poolItem.note,
+        badge: poolItem.category === 'food' ? '美食推薦' : '推薦景點'
+      };
+
+      itinerary[activeDay].push(newItem);
+      saveAllState();
+      renderDayTabs();
+      renderTimeline();
+      showToast(`已將「${poolItem.title}」加入 Day ${activeDay}`);
+    }
+
+    function moveItem(index, direction) {
+      const list = itinerary[activeDay];
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= list.length) return;
+      [list[index], list[targetIndex]] = [list[targetIndex], list[index]];
+      saveAllState();
+      renderTimeline();
+    }
+
+    function removeItem(itemId) {
+      itinerary[activeDay] = itinerary[activeDay].filter(item => item.id !== itemId);
+      saveAllState();
+      renderDayTabs();
+      renderTimeline();
+      showToast('已從行程移除');
+    }
+
+    function openAddCustomModal() {
+      document.getElementById('itemModalTitle').textContent = `新增 Day ${activeDay} 自訂行程`;
+      document.getElementById('editItemId').value = '';
+      document.getElementById('editItemTime').value = '14:00 - 16:00';
+      document.getElementById('editItemTitle').value = '';
+      document.getElementById('editItemLocation').value = '';
+      document.getElementById('editItemNote').value = '';
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    function openEditItemModal(itemId) {
+      const item = itinerary[activeDay].find(i => i.id === itemId);
+      if (!item) return;
+      document.getElementById('itemModalTitle').textContent = '編輯行程時間與備註';
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('editItemTime').value = item.time;
+      document.getElementById('editItemTitle').value = item.title;
+      document.getElementById('editItemLocation').value = item.location || '';
+      document.getElementById('editItemNote').value = item.note || '';
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    function saveItineraryItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('editItemId').value;
+      const time = document.getElementById('editItemTime').value.trim();
+      const title = document.getElementById('editItemTitle').value.trim();
+      const location = document.getElementById('editItemLocation').value.trim();
+      const note = document.getElementById('editItemNote').value.trim();
+
+      if (id) {
+        const idx = itinerary[activeDay].findIndex(i => i.id === id);
+        if (idx !== -1) {
+          itinerary[activeDay][idx] = { ...itinerary[activeDay][idx], time, title, location, note };
+        }
+      } else {
+        itinerary[activeDay].push({
+          id: 'custom-' + Date.now(),
+          time,
+          title,
+          location,
+          note,
+          badge: '自訂行程'
+        });
+      }
+
+      saveAllState();
+      renderDayTabs();
+      renderTimeline();
+      closeModal('itemModal');
+      showToast('行程已更新儲存');
+    }
+
+    function openResetModal() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function confirmResetItinerary() {
+      itinerary = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+      saveAllState();
+      renderDayTabs();
+      renderTimeline();
+      closeModal('resetModal');
+      showToast('已重設回預設行程');
+    }
+
+    // -------------------- 6. RESTAURANTS & MENUS --------------------
+    function renderRestaurants() {
+      const container = document.getElementById('restaurantCardsContainer');
+      container.innerHTML = RESTAURANTS_DATA.map(rest => `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold ${rest.tagColor} mb-1.5">${rest.tag}</span>
+              <h3 class="text-lg font-black text-marina-900 leading-snug">${rest.name}</h3>
+            </div>
+
+            <div class="text-xs sm:text-sm text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <p><b>📍 地址：</b>${rest.location}</p>
+              <p><b>🕒 營業：</b>${rest.hours}</p>
+              <p><b>📞 電話：</b><a href="tel:${rest.phone.replace(/\s+/g, '')}" class="text-teal-700 font-bold underline">${rest.phone}</a></p>
+            </div>
+
+            <!-- Reservation Rules -->
+            <div>
+              <h4 class="text-xs font-black text-amber-800 uppercase tracking-wider mb-1">📌 訂位與用餐須知</h4>
+              <ul class="text-xs sm:text-sm text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
+                ${rest.bookingInfo.map(info => `<li>${info}</li>`).join('')}
+              </ul>
+            </div>
+
+            <!-- Signature Menu -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <h4 class="text-xs font-black text-teal-800 uppercase tracking-wider">🍴 必點招牌菜單參考</h4>
+                <span class="text-xs font-bold text-slate-500">${rest.avgCost}</span>
+              </div>
+              <div class="space-y-2">
+                ${rest.menu.map(m => `
+                  <div class="p-2.5 rounded-xl bg-teal-50/50 border border-teal-100">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-xs sm:text-sm text-marina-900">${m.item}</span>
+                      <span class="font-black text-xs text-teal-800 bg-white px-2 py-0.5 rounded-md border border-teal-200 shrink-0">${m.price}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">${m.desc}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 flex gap-2">
+            <a href="https://www.google.com/maps/search/?api=1&query=${rest.mapQuery}" target="_blank" rel="noopener noreferrer"
+               class="flex-1 py-2.5 px-3 rounded-xl bg-marina-900 hover:bg-marina-800 text-white text-xs sm:text-sm font-bold text-center transition">
+              🗺️ 開啟 Google 地圖導航
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------- 7. 4-PERSON EXPENSE TRACKER --------------------
+    function updateExchangeRate(val) {
+      const parsed = parseFloat(val);
+      if (parsed > 0) {
+        exchangeRate = parsed;
+        saveAllState();
+        renderExpenses();
+      }
+    }
+
+    function addExpense(e) {
+      e.preventDefault();
+      const name = document.getElementById('expName').value.trim();
+      const amount = parseFloat(document.getElementById('expAmount').value);
+      const category = document.getElementById('expCategory').value;
+      const payer = document.getElementById('expPayer').value;
+
+      if (!name || isNaN(amount) || amount <= 0) return;
+
+      expenses.unshift({
+        id: 'exp-' + Date.now(),
+        name,
+        amount,
+        category,
+        payer
+      });
+
+      document.getElementById('expName').value = '';
+      document.getElementById('expAmount').value = '';
+      saveAllState();
+      renderExpenses();
+      showToast(`已記錄：${name} SGD $${amount.toFixed(2)}`);
+    }
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(item => item.id !== id);
+      saveAllState();
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      const totalSgd = expenses.reduce((sum, item) => sum + item.amount, 0);
+      const totalTwd = Math.round(totalSgd * exchangeRate);
+      const perPersonSgd = totalSgd / 4;
+
+      document.getElementById('totalSgdDisplay').textContent = `$${totalSgd.toFixed(2)}`;
+      document.getElementById('totalTwdDisplay').textContent = `NT$${totalTwd.toLocaleString()}`;
+      document.getElementById('perPersonDisplay').textContent = `$${perPersonSgd.toFixed(2)}`;
+      document.getElementById('expenseCountBadge').textContent = `${expenses.length} 筆`;
+
+      const container = document.getElementById('expenseListContainer');
+      if (expenses.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-400 text-sm py-6">尚無消費紀錄，上方輸入金額即可自動換算台幣！</p>`;
+        return;
+      }
+
+      container.innerHTML = expenses.map(item => {
+        const twd = Math.round(item.amount * exchangeRate);
+        return `
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">${item.category}</span>
+                <span class="text-xs px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-bold">${item.payer}</span>
+              </div>
+              <p class="font-bold text-sm text-marina-900 mt-1">${item.name}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <p class="font-black text-sm sm:text-base text-teal-700">SGD $${item.amount.toFixed(2)}</p>
+                <p class="text-xs text-slate-500">≈ NT$${twd.toLocaleString()}</p>
+              </div>
+              <button onclick="deleteExpense('${item.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg text-xs font-bold">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------- 8. FAMILY CHECKLIST & NOTES --------------------
+    function renderChecklist() {
+      const doneCount = checklist.filter(c => c.done).length;
+      document.getElementById('checklistProgress').textContent = `${doneCount} / ${checklist.length} 完成`;
+
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = checklist.map(item => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${item.done ? 'bg-teal-50/60 border-teal-200' : 'bg-slate-50 border-slate-200'}">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheckItem('${item.id}')"
+                   class="w-5 h-5 rounded accent-teal-600 shrink-0" />
+            <span class="text-xs sm:text-sm ${item.done ? 'line-through text-slate-400' : 'text-marina-900 font-medium'}">${item.text}</span>
+          </label>
+          <button onclick="removeCheckItem('${item.id}')" class="text-slate-400 hover:text-rose-600 px-1.5 text-xs">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleCheckItem(id) {
+      const item = checklist.find(c => c.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveAllState();
+        renderChecklist();
+      }
+    }
+
+    function addCheckItem() {
+      const input = document.getElementById('newCheckInput');
+      const text = input.value.trim();
+      if (!text) return;
+      checklist.push({ id: 'chk-' + Date.now(), text, done: false });
+      input.value = '';
+      saveAllState();
+      renderChecklist();
+    }
+
+    function removeCheckItem(id) {
+      checklist = checklist.filter(c => c.id !== id);
+      saveAllState();
+      renderChecklist();
+    }
+
+    function saveTicketNotes(val) {
+      localStorage.setItem('sg_family_notes', val);
+      const toast = document.getElementById('notesSavedToast');
+      toast.classList.remove('opacity-0');
+      clearTimeout(window.noteSaveTimer);
+      window.noteSaveTimer = setTimeout(() => toast.classList.add('opacity-0'), 1500);
+    }
+  </script>
+</body>
+</html>
