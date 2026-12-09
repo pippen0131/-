@@ -81,6 +81,11 @@
       opacity: 0.5;
       transform: scale(0.98);
     }
+    /* Custom modal enter animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-teal-200 selection:text-marina-900">
@@ -130,14 +135,19 @@
     <!-- ==================== TAB 1: 行程規劃 (ITINERARY & DRAG/TAP POOL) ==================== -->
     <section id="tab-itinerary" class="tab-section space-y-4">
       
-      <!-- Day Selector Pills -->
-      <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto no-scrollbar">
-        <div class="flex items-center gap-1.5" id="dayTabsContainer">
+      <!-- Day Selector Pills & Family Sync Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="dayTabsContainer">
           <!-- Day buttons rendered via JS -->
         </div>
-        <button onclick="openResetModal()" class="text-xs text-slate-500 hover:text-rose-600 font-medium px-2.5 py-2 rounded-xl hover:bg-slate-100 shrink-0 transition">
-          ↺ 重設預設
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+          <button onclick="openSyncModal()" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1">
+            <span>📲</span> <span>LINE 同步行程</span>
+          </button>
+          <button onclick="openResetModal()" class="text-xs text-slate-500 hover:text-rose-600 font-medium px-2.5 py-2 rounded-xl hover:bg-slate-100 transition">
+            ↺ 重設
+          </button>
+        </div>
       </div>
 
       <!-- Two-Column Layout on Desktop, Stacked on Mobile -->
@@ -151,14 +161,19 @@
                ondrop="handleDrop(event)"
                class="bg-white rounded-2xl p-4 shadow-sm border-2 border-slate-200 transition-all min-h-[320px]">
             
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
               <div>
                 <h2 id="currentDayTitle" class="text-lg sm:text-xl font-black text-marina-900">Day 1 行程表</h2>
                 <p id="currentDaySubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊下方「+ 自訂」或從右側推薦池拖曳/點選加入</p>
               </div>
-              <button onclick="openAddCustomModal()" class="px-3 py-2 rounded-xl bg-marina-900 hover:bg-marina-800 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
-                + 自訂行程
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="sortDayByTime()" title="依時間先後自動排列" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                  ⏱️ 依時間排序
+                </button>
+                <button onclick="openAddCustomModal()" class="px-3 py-2 rounded-xl bg-marina-900 hover:bg-marina-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                  + 自訂行程
+                </button>
+              </div>
             </div>
 
             <!-- Timeline Items List -->
@@ -426,7 +441,7 @@
 
   <!-- ==================== MODAL 2: ADD / EDIT ITINERARY ITEM ==================== -->
   <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3.5 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 id="itemModalTitle" class="text-lg font-black text-marina-900">編輯行程項目</h3>
         <button onclick="closeModal('itemModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
@@ -439,22 +454,52 @@
           <input type="text" id="editItemTime" required placeholder="14:00 - 16:00"
                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">景點 / 餐廳名稱</label>
-          <input type="text" id="editItemTitle" required placeholder="輸入名稱"
-                 class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+        <div class="relative">
+          <label class="block text-xs font-bold text-slate-700 mb-1">🔍 搜尋景點 / 餐廳名稱（支援中英文關鍵字自動帶入地址與小地圖）</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="editItemTitle" required autocomplete="off"
+                   oninput="handleLocationSearchInput(this.value)"
+                   onfocus="handleLocationSearchInput(this.value)"
+                   placeholder="輸入如：珍寶海鮮、老巴剎、烏節路、哈芝巷、亞坤..."
+                   class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+            <button type="button" onclick="triggerMiniMapPreview()"
+                    class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold shrink-0">
+              定位預覽
+            </button>
+          </div>
+          <!-- Google-Maps-style Live Autocomplete Dropdown -->
+          <div id="placeAutocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-2xl shadow-xl border border-slate-200 max-h-48 overflow-y-auto divide-y divide-slate-100">
+            <!-- Rendered dynamically -->
+          </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">地點 / 地址</label>
-          <input type="text" id="editItemLocation" placeholder="輸入地址或區域"
-                 class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">地點 / 英文地址（選取建議後自動填入，亦可手動微調）</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="editItemLocation" oninput="scheduleMiniMapUpdate()" placeholder="自動帶入或輸入地址（如：20 Upper Circular Rd）"
+                   class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+          </div>
         </div>
+
+        <!-- Embedded Mini Map Preview Card -->
+        <div id="miniMapPreviewBox" class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+          <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs">
+            <span id="miniMapStatusText" class="font-bold text-slate-700 truncate">🗺️ 輸入關鍵字即可預覽新加坡小地圖位置</span>
+            <a id="miniMapExternalLink" href="https://www.google.com/maps/search/?api=1&query=Singapore" target="_blank" rel="noopener noreferrer"
+               class="text-blue-700 font-bold hover:underline shrink-0 ml-2">放大地圖 ↗</a>
+          </div>
+          <iframe id="miniMapIframe"
+                  src="https://maps.google.com/maps?q=Furama+City+Centre+Singapore&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                  class="w-full h-36 border-0"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">家庭備註與提醒</label>
-          <textarea id="editItemNote" rows="3" placeholder="輸入訂位提醒、交通方式或必吃推薦"
+          <textarea id="editItemNote" rows="2" placeholder="輸入訂位提醒、交通方式或必吃推薦"
                     class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600"></textarea>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeModal('itemModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">取消</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-resort-teal hover:bg-resort-tealDark text-white font-bold text-sm shadow">儲存行程</button>
         </div>
@@ -475,6 +520,39 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 4: FAMILY LINE SYNC CODE ==================== -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📲</span>
+          <h3 class="text-lg font-black text-marina-900">家人 LINE 群組行程同步</h3>
+        </div>
+        <button onclick="closeModal('syncModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+      </div>
+
+      <!-- Export Section -->
+      <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-3.5 space-y-2">
+        <h4 class="text-sm font-black text-teal-900">1. 傳送最新行程給家人（匯出）</h4>
+        <p class="text-xs text-teal-800 leading-relaxed">排好 5 天行程後，點擊下方按鈕複製「行程同步碼」，直接貼到家庭 LINE 群組！</p>
+        <button onclick="copyItinerarySyncCode()" class="w-full py-2.5 px-4 rounded-xl bg-resort-teal hover:bg-resort-tealDark text-white font-bold text-sm shadow transition flex items-center justify-center gap-1.5">
+          <span>📋</span> <span id="copySyncBtnText">一鍵複製行程同步碼</span>
+        </button>
+      </div>
+
+      <!-- Import Section -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+        <h4 class="text-sm font-black text-marina-900">2. 載入家人傳來的行程（匯入）</h4>
+        <p class="text-xs text-slate-600 leading-relaxed">將 LINE 群組收到的同步碼貼入下方欄位，點擊套用即可同步最新行程（不影響各自記帳）：</p>
+        <textarea id="importSyncTextarea" rows="3" placeholder="在此貼上 SGTRIP:... 開頭的同步碼"
+                  class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:border-teal-600 bg-white"></textarea>
+        <button onclick="applyItinerarySyncCode()" class="w-full py-2.5 px-4 rounded-xl bg-marina-900 hover:bg-marina-800 text-white font-bold text-sm shadow transition">
+          ✓ 套用並同步行程
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Banner -->
   <div id="toastBanner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-marina-900 text-white px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
     <span>✨</span>
@@ -487,11 +565,25 @@
     const DEFAULT_ITINERARY = {
       1: [
         {
-          id: 'd1-1',
-          time: '14:00 - 15:30',
-          title: '抵達新加坡 & 飯店 Check-in',
-          location: 'Furama City Centre (60 Eu Tong Sen St)',
-          note: '辦理入住、放行李稍作休息。可從旁邊「推薦景點與肉骨茶待選池」拖曳或點選加入下午/晚餐行程！',
+          id: 'd1-flight',
+          time: '08:20 - 13:05',
+          title: '✈️ 去程航班：TPE 桃園機場 T1 ➔ SIN 樟宜機場 T3',
+          location: '65 Airport Blvd., Changi Airport Terminal 3, Singapore 819663',
+          mapQuery: 'Changi+Airport+Terminal+3+65+Airport+Blvd+Singapore+819663',
+          coords: { lat: 1.3554, lng: 103.9869 },
+          zone: 'changi',
+          note: '08:20 桃園國際機場第一航廈 (T1) 起飛 ➔ 13:05 抵達新加坡樟宜機場第三航廈 (T3)。下機後辦理入境通關、領取行李（約需 45-60 分鐘）。',
+          badge: '去程航班'
+        },
+        {
+          id: 'd1-hotel',
+          time: '14:30 - 15:30',
+          title: '🏨 飯店 Check-in & 放行李稍作休息',
+          location: '60 Eu Tong Sen St, Furama City Centre, Singapore 059804',
+          mapQuery: 'Furama+City+Centre+60+Eu+Tong+Sen+St+Singapore+059804',
+          coords: { lat: 1.2869, lng: 103.8442 },
+          zone: 'hotel',
+          note: '辦理入住、放行李休息。可從旁邊「推薦景點與肉骨茶待選池」拖曳或點選加入下午/晚餐行程（推薦步行 5 分鐘吃松發肉骨茶或逛牛車水）！',
           badge: '住宿大本營'
         }
       ],
@@ -499,24 +591,33 @@
         {
           id: 'd2-1',
           time: '17:45 - 19:30',
-          title: 'LAVO Coastal Italian Restaurant & Rooftop Bar',
-          location: '金沙酒店 1 號塔樓 57 樓 (Marina Bay Sands Tower 1)',
+          title: '🍽️ LAVO Coastal Italian Restaurant & Rooftop Bar',
+          location: '10 Bayfront Ave, Tower 1, Level 57 Marina Bay Sands, Singapore 018956',
+          mapQuery: 'LAVO+Italian+Restaurant+And+Rooftop+Bar+10+Bayfront+Ave+Singapore+018956',
+          coords: { lat: 1.2834, lng: 103.8607 },
+          zone: 'mbs',
           note: '【黃金夕陽+夜景時段】建議提前上官網訂位 17:45！9人以下每人低消 SGD 30。嚴格服裝規定：禁止穿拖鞋、無袖背心或過短褲裝。',
           badge: '已鎖定晚餐'
         },
         {
           id: 'd2-2',
           time: '20:00 - 20:15',
-          title: 'Spectra - A Light & Water Show (金沙水舞秀)',
-          location: '金沙購物商城戶外水舞廣場 (Event Plaza)',
+          title: '⛲ Spectra - A Light & Water Show (金沙水舞秀)',
+          location: '2 Bayfront Ave, Event Plaza, Singapore 018972',
+          mapQuery: 'Event+Plaza+Marina+Bay+Sands+2+Bayfront+Ave+Singapore+018972',
+          coords: { lat: 1.2844, lng: 103.8588 },
+          zone: 'mbs',
           note: '19:30 結帳下樓穿越商場，建議 19:45 前抵達木棧道中央靠前排卡位，每場約 15 分鐘。',
           badge: '必看表演'
         },
         {
           id: 'd2-3',
           time: '20:20 - 22:00',
-          title: 'Marina Bay Sands Casino (金沙酒店賭場)',
-          location: '濱海灣金沙娛樂城 B1/L1',
+          title: '🎰 Marina Bay Sands Casino (金沙酒店賭場)',
+          location: '10 Bayfront Ave, Marina Bay Sands, Singapore 018956',
+          mapQuery: 'Marina+Bay+Sands+Casino+10+Bayfront+Ave+Singapore+018956',
+          coords: { lat: 1.2830, lng: 103.8595 },
+          zone: 'mbs',
           note: '⚠️ 務必攜帶四人「實體護照正本」查驗（不可用手機照片）！需年滿 21 歲、服裝整齊，外國旅客免費入場。',
           badge: '帶實體護照'
         }
@@ -526,16 +627,22 @@
         {
           id: 'd4-1',
           time: '17:30 - 18:30',
-          title: '出發前往新加坡夜間野生動物園',
-          location: '80 Mandai Lake Rd, Singapore 729826',
-          note: '⏰ 17:30 準時開啟官網線上免費預約「夜精靈表演秀」座位！建議搭乘 Grab 四人共乘直達（車程約 40 分鐘），抵達後先在入口處餐廳用餐。',
+          title: '🚕 出發前往新加坡夜間野生動物園',
+          location: '80 Mandai Lake Rd, Night Safari, Singapore 729826',
+          mapQuery: 'Night+Safari+80+Mandai+Lake+Rd+Singapore+729826',
+          coords: { lat: 1.4022, lng: 103.7880 },
+          zone: 'mandai',
+          note: '⏰ 17:30 準時開啟官網線上免費預約「夜精靈表演秀」座位！抵達後可先在園區入口處餐廳用晚餐。',
           badge: '17:30搶預約'
         },
         {
           id: 'd4-2',
           time: '19:15 - 22:30',
-          title: '夜間野生動物園 & 20:30 夜精靈表演秀',
-          location: 'Night Safari (Creatures of the Night)',
+          title: '🦉 夜間野生動物園 & 20:30 夜精靈表演秀',
+          location: '80 Mandai Lake Rd, Night Safari, Singapore 729826',
+          mapQuery: 'Night+Safari+80+Mandai+Lake+Rd+Singapore+729826',
+          coords: { lat: 1.4022, lng: 103.7880 },
+          zone: 'mandai',
           note: '19:15 入園先搭遊園導覽車 (Tram) 繞行一圈，20:10 前往劇場排隊看 20:30 夜精靈秀。記得攜帶防蚊液與薄外套！',
           badge: '重點行程'
         }
@@ -543,11 +650,36 @@
       5: [
         {
           id: 'd5-1',
-          time: '11:00 - 12:00',
-          title: '飯店退房 & 寄放行李',
-          location: 'Furama City Centre',
-          note: '退房後可將大件行李寄放櫃檯，或直接前往樟宜機場「星耀樟宜」逛街吃美食。',
-          badge: '回程日'
+          time: '10:30 - 11:15',
+          title: '🧳 飯店退房 & 出發前往樟宜機場 T3',
+          location: '60 Eu Tong Sen St, Furama City Centre, Singapore 059804',
+          mapQuery: 'Furama+City+Centre+60+Eu+Tong+Sen+St+Singapore+059804',
+          coords: { lat: 1.2869, lng: 103.8442 },
+          zone: 'hotel',
+          note: '建議 10:30 前完成退房並確認護照與隨身行李，搭乘計程車/Grab 直達樟宜機場第三航廈 (T3)。',
+          badge: '退房出發'
+        },
+        {
+          id: 'd5-2',
+          time: '11:30 - 13:45',
+          title: '💎 樟宜機場 T3 報到・退稅 & 星耀樟宜最後採購',
+          location: '78 Airport Blvd., Jewel Changi Airport, Singapore 819666',
+          mapQuery: 'Jewel+Changi+Airport+78+Airport+Blvd+Singapore+819666',
+          coords: { lat: 1.3602, lng: 103.9898 },
+          zone: 'changi',
+          note: '先在 T3 辦理登機托運與 eTRS 電子退稅，接著可步行連通道（約 5 分鐘）至星耀樟宜看室內雨漩渦瀑布、買斑蘭蛋糕伴手禮。13:45 前務必前往登機門安檢！',
+          badge: '報到退稅'
+        },
+        {
+          id: 'd5-3',
+          time: '14:25 - 19:05',
+          title: '✈️ 回程航班：SIN 樟宜機場 T3 ➔ TPE 桃園機場 T1',
+          location: '65 Airport Blvd., Changi Airport Terminal 3, Singapore 819663',
+          mapQuery: 'Changi+Airport+Terminal+3+65+Airport+Blvd+Singapore+819663',
+          coords: { lat: 1.3554, lng: 103.9869 },
+          zone: 'changi',
+          note: '14:25 新加坡樟宜機場第三航廈 (T3) 起飛 ➔ 19:05 平安抵達台灣桃園國際機場第一航廈 (T1)！',
+          badge: '回程航班'
         }
       ]
     };
@@ -559,7 +691,10 @@
         icon: '🦁',
         title: '魚尾獅公園 (Merlion Park)',
         defaultTime: '09:30 - 10:30',
-        location: '1 Fullerton Rd, Singapore 049213',
+        location: '1 Fullerton Rd, Merlion Park, Singapore 049213',
+        mapQuery: 'Merlion+Park+1+Fullerton+Rd+Singapore+049213',
+        coords: { lat: 1.2868, lng: 103.8545 },
+        zone: 'marina',
         note: '24小時開放，建議上午或傍晚拍照光線最美，可同時拍到金沙酒店全景。建議停留 1 小時。'
       },
       {
@@ -568,7 +703,10 @@
         icon: '🌳',
         title: '濱海灣花園 (Gardens by the Bay)',
         defaultTime: '15:30 - 18:30',
-        location: '18 Marina Gardens Dr, Singapore 018953',
+        location: '18 Marina Gardens Dr, Gardens by the Bay, Singapore 018953',
+        mapQuery: 'Gardens+by+the+Bay+18+Marina+Gardens+Dr+Singapore+018953',
+        coords: { lat: 1.2816, lng: 103.8636 },
+        zone: 'mbs',
         note: '花穹與雲霧林冷氣房超適合長輩避暑（09:00-21:00）；戶外超級樹燈光秀每晚 19:45 & 20:45 免費欣賞。'
       },
       {
@@ -577,7 +715,10 @@
         icon: '🎢',
         title: '新加坡環球影城 (Universal Studios)',
         defaultTime: '10:00 - 18:00',
-        location: '8 Sentosa Gateway, Sentosa Island',
+        location: '8 Sentosa Gateway, Universal Studios Singapore, Singapore 098269',
+        mapQuery: 'Universal+Studios+Singapore+8+Sentosa+Gateway+Singapore+098269',
+        coords: { lat: 1.2540, lng: 103.8238 },
+        zone: 'sentosa',
         note: '營業時間約 10:00-19:00/20:00，建議安排一整天。必玩變形金剛、木乃伊復仇記、未來水世界表演。'
       },
       {
@@ -586,8 +727,11 @@
         icon: '🏮',
         title: '牛車水散步與麥士威熟食中心',
         defaultTime: '10:00 - 13:00',
-        location: 'Chinatown / Maxwell Food Centre (飯店步行可達)',
-        note: '距離富麗華飯店步行僅 5-8 分鐘！必逛佛牙寺龍華院、寶塔街伴手禮、天天海南雞飯與老伴豆花。'
+        location: '1 Kadayanallur St, Maxwell Food Centre, Singapore 069184',
+        mapQuery: 'Maxwell+Food+Centre+1+Kadayanallur+St+Singapore+069184',
+        coords: { lat: 1.2803, lng: 103.8448 },
+        zone: 'chinatown',
+        note: '距離富麗華飯店步行僅 6-8 分鐘！必逛佛牙寺龍華院、寶塔街伴手禮、天天海南雞飯與老伴豆花。'
       },
       {
         id: 'pool-jewel',
@@ -595,7 +739,10 @@
         icon: '💎',
         title: '樟宜機場星耀樟宜 (Jewel Changi)',
         defaultTime: '13:30 - 16:30',
-        location: '78 Airport Blvd, Singapore 819666',
+        location: '78 Airport Blvd., Jewel Changi Airport, Singapore 819666',
+        mapQuery: 'Jewel+Changi+Airport+78+Airport+Blvd+Singapore+819666',
+        coords: { lat: 1.3602, lng: 103.9898 },
+        zone: 'changi',
         note: '世界最高室內瀑布「雨漩渦」（11:00-22:00 整點有燈光秀），適合 Day 1 抵達或 Day 5 搭機前順遊採購。'
       },
       {
@@ -604,7 +751,10 @@
         icon: '🍲',
         title: '松發肉骨茶 (新橋路總店)',
         defaultTime: '12:00 - 13:30',
-        location: '11 New Bridge Rd, #01-01 (距離飯店步行5分鐘)',
+        location: '11 New Bridge Rd, #01-01, Singapore 059383',
+        mapQuery: 'Song+Fa+Bak+Kut+Teh+11+New+Bridge+Rd+Singapore+059383',
+        coords: { lat: 1.2891, lng: 103.8477 },
+        zone: 'hotel',
         note: '不接受訂位，現場排隊但翻桌極快！必點招牌龍骨湯、滷豬腳、五香卷、油條，免費無限續湯。'
       },
       {
@@ -613,7 +763,10 @@
         icon: '🍲',
         title: '發起人肉骨茶 (馬里士他路總店)',
         defaultTime: '20:30 - 22:00',
-        location: '347 Balestier Rd, Singapore 329777',
+        location: '347 Balestier Rd, Founder Bak Kut Teh, Singapore 329777',
+        mapQuery: 'Founder+Bak+Kut+Teh+347+Balestier+Rd+Singapore+329777',
+        coords: { lat: 1.3245, lng: 103.8529 },
+        zone: 'balestier',
         note: '營業至深夜 23:45（宵夜首選），湯頭胡椒味濃厚、排骨軟嫩，店員會主動巡桌加湯。'
       },
       {
@@ -623,6 +776,9 @@
         title: '黃亞細肉骨茶 (仰光路總店)',
         defaultTime: '12:00 - 13:30',
         location: '208 Rangoon Rd, Hong Building, Singapore 218453',
+        mapQuery: 'NG+AH+SIO+Bak+Kut+Teh+208+Rangoon+Rd+Singapore+218453',
+        coords: { lat: 1.3148, lng: 103.8548 },
+        zone: 'farrer',
         note: '營業時間 09:00-21:00，重胡椒辛香派代表！必點招牌上等排骨湯、傳統潮州滷豬手與麵線。'
       }
     ];
@@ -632,10 +788,10 @@
         name: 'LAVO Coastal Italian Restaurant & Rooftop Bar',
         tag: 'Day 2 晚餐首選・57樓高空景觀',
         tagColor: 'bg-amber-100 text-amber-900',
-        location: '10 Bayfront Ave, Tower 1, Level 57, Marina Bay Sands',
+        location: '10 Bayfront Ave, Tower 1, Level 57, Marina Bay Sands, Singapore 018956',
         hours: '週一至週六 11:00 - 00:00｜週日 12:00 - 00:00',
         phone: '+65 6688 8591',
-        mapQuery: 'LAVO+Italian+Restaurant+And+Rooftop+Bar+Singapore',
+        mapQuery: 'LAVO+Italian+Restaurant+And+Rooftop+Bar+10+Bayfront+Ave+Singapore+018956',
         bookingInfo: [
           '強烈建議提前上官網 (taogroup.com) 線上訂位，預約 17:45～18:00 可同時看日落與夜景。',
           '低消規定：9 人以下團體每位低消 SGD 30。',
@@ -656,7 +812,7 @@
         location: '11 New Bridge Rd, #01-01, Singapore 059383（新橋路總店）',
         hours: '每日 09:30 - 21:30',
         phone: '+65 6533 6128',
-        mapQuery: 'Song+Fa+Bak+Kut+Teh+11+New+Bridge+Rd+Singapore',
+        mapQuery: 'Song+Fa+Bak+Kut+Teh+11+New+Bridge+Rd+Singapore+059383',
         bookingInfo: [
           '不接受電話或網路訂位，一律現場排隊。',
           '排隊時店員會先提供 QR Code 掃碼點餐，一入座立刻上菜，翻桌速度非常快（約 15-20 分鐘）。',
@@ -677,7 +833,7 @@
         location: '347 Balestier Rd, Singapore 329777（馬里士他路總店）',
         hours: '每日 11:00 - 23:45（週二公休，出發前建議再確認）',
         phone: '+65 6352 6192',
-        mapQuery: 'Founder+Bak+Kut+Teh+347+Balestier+Rd+Singapore',
+        mapQuery: 'Founder+Bak+Kut+Teh+347+Balestier+Rd+Singapore+329777',
         bookingInfo: [
           '一般時段不接受訂位，現場候位入座。',
           '營業至凌晨 23:45，非常適合晚上逛完景點後搭計程車去吃宵夜。',
@@ -698,7 +854,7 @@
         location: '208 Rangoon Rd, Hong Building, Singapore 218453（仰光路總店）',
         hours: '每日 09:00 - 21:00',
         phone: '+65 6291 4537',
-        mapQuery: 'NG+AH+SIO+Bak+Kut+Teh+208+Rangoon+Rd+Singapore',
+        mapQuery: 'NG+AH+SIO+Bak+Kut+Teh+208+Rangoon+Rd+Singapore+218453',
         bookingInfo: [
           '不接受訂位，現場排隊入座（靠近花拉公園站 Farrer Park MRT）。',
           '湯頭屬於「重胡椒辣度」風格，喝起來非常過癮，若家人不敢吃辣建議選松發。'
@@ -725,19 +881,33 @@
     // -------------------- 2. STATE & STORAGE --------------------
     let activeDay = 1;
     let poolFilter = 'all';
-    let itinerary = JSON.parse(localStorage.getItem('sg_family_itinerary')) || JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
-    let expenses = JSON.parse(localStorage.getItem('sg_family_expenses')) || [
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        console.warn('Storage read fallback triggered for:', key);
+        return fallback;
+      }
+    }
+
+    let itinerary = safeLoadJSON('sg_family_itinerary', JSON.parse(JSON.stringify(DEFAULT_ITINERARY)));
+    let expenses = safeLoadJSON('sg_family_expenses', [
       { id: 'exp-demo-1', name: 'Airport Grab 機場接送 (4人座)', amount: 32.00, category: '交通', payer: '公費池' }
-    ];
+    ]);
     let exchangeRate = parseFloat(localStorage.getItem('sg_family_rate')) || 24.2;
-    let checklist = JSON.parse(localStorage.getItem('sg_family_checklist')) || JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+    let checklist = safeLoadJSON('sg_family_checklist', JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)));
     let isElderMode = localStorage.getItem('sg_family_elder') === 'true';
 
     function saveAllState() {
-      localStorage.setItem('sg_family_itinerary', JSON.stringify(itinerary));
-      localStorage.setItem('sg_family_expenses', JSON.stringify(expenses));
-      localStorage.setItem('sg_family_rate', exchangeRate.toString());
-      localStorage.setItem('sg_family_checklist', JSON.stringify(checklist));
+      try {
+        localStorage.setItem('sg_family_itinerary', JSON.stringify(itinerary));
+        localStorage.setItem('sg_family_expenses', JSON.stringify(expenses));
+        localStorage.setItem('sg_family_rate', exchangeRate.toString());
+        localStorage.setItem('sg_family_checklist', JSON.stringify(checklist));
+      } catch (err) {
+        showToast('⚠️ 瀏覽器儲存空間已滿或處於無痕模式');
+      }
     }
 
     // -------------------- 3. INITIALIZATION --------------------
@@ -755,6 +925,22 @@
       renderRestaurants();
       renderExpenses();
       renderChecklist();
+
+      // Close autocomplete dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        const dropdown = document.getElementById('placeAutocompleteDropdown');
+        const titleInput = document.getElementById('editItemTitle');
+        if (dropdown && !dropdown.contains(e.target) && e.target !== titleInput) {
+          dropdown.classList.add('hidden');
+        }
+      });
+
+      // Close modals on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['hotelModal', 'itemModal', 'resetModal', 'syncModal'].forEach(closeModal);
+        }
+      });
     });
 
     // -------------------- 4. UI & NAVIGATION CONTROLS --------------------
@@ -780,13 +966,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function showToast(msg) {
-      const banner = document.getElementById('toastBanner');
-      document.getElementById('toastMessage').textContent = msg;
-      banner.classList.remove('opacity-0');
-      setTimeout(() => banner.classList.add('opacity-0'), 2400);
-    }
-
     function openHotelModal() {
       document.getElementById('hotelModal').classList.remove('hidden');
     }
@@ -797,7 +976,7 @@
 
     function copyHotelAddress() {
       const addr = 'Furama City Centre, 60 Eu Tong Sen St, Singapore 059804';
-      const tempInput = document.createElement('input');
+      const tempInput = document.createElement('textarea');
       tempInput.value = addr;
       document.body.appendChild(tempInput);
       tempInput.select();
@@ -810,14 +989,212 @@
       setTimeout(() => { btnText.textContent = '複製英文地址'; }, 2000);
     }
 
-    // -------------------- 5. ITINERARY & DRAG/TAP POOL --------------------
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('opacity-0');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => banner.classList.add('opacity-0'), 2500);
+    }
+
+    // -------------------- 5. ITINERARY TIMELINE & DRAG-DROP ENGINE --------------------
     const DAY_LABELS = {
-      1: { short: 'Day 1', desc: '抵達新加坡・自由探索' },
-      2: { short: 'Day 2', desc: 'LAVO高空晚餐・水舞秀・賭場' },
-      3: { short: 'Day 3', desc: '自由探索（可從右側加入景點）' },
-      4: { short: 'Day 4', desc: '夜間動物園・20:30夜精靈秀' },
-      5: { short: 'Day 5', desc: '退房採購・星耀樟宜・返家' }
+      1: { short: 'Day 1', desc: '08:20 桃園T1 ➔ 13:05 樟宜T3・飯店入住 & 自由探索' },
+      2: { short: 'Day 2', desc: '金沙高空晚餐 (17:45) ➔ 水舞秀 (20:00) ➔ 金沙賭場' },
+      3: { short: 'Day 3', desc: '彈性自由日・可從右側拖曳環球影城或濱海灣花園' },
+      4: { short: 'Day 4', desc: '白天自由活動・17:30 搶預約 ➔ 夜間動物園 & 夜精靈秀' },
+      5: { short: 'Day 5', desc: '星耀樟宜採購・14:25 樟宜T3 ➔ 19:05 返抵桃園T1' }
     };
+
+    // Smart Singapore Location & Zone Resolver (Auto-detects custom user inputs!)
+    const SG_LANDMARK_DATABASE = [
+      { name: '富麗華城市中心飯店 (Furama City Centre)', address: '60 Eu Tong Sen St, Singapore 059804', keywords: ['富麗華', 'furama', 'eu tong sen', '飯店', '酒店 check'], zone: 'hotel', coords: { lat: 1.2869, lng: 103.8442 }, mrt: 'Chinatown 站 (NE4/DT19)' },
+      { name: '樟宜機場第三航廈 (Changi Airport T3)', address: '65 Airport Blvd., Singapore 819663', keywords: ['樟宜', 'changi', '機場', 't3'], zone: 'changi', coords: { lat: 1.3554, lng: 103.9869 }, mrt: 'Changi Airport 站 (CG2)' },
+      { name: '星耀樟宜 (Jewel Changi Airport)', address: '78 Airport Blvd., Singapore 819666', keywords: ['星耀', 'jewel', '雨漩渦', '機場'], zone: 'changi', coords: { lat: 1.3602, lng: 103.9898 }, mrt: 'Changi Airport 站 (CG2)' },
+      { name: '濱海灣金沙酒店 / LAVO (Marina Bay Sands)', address: '10 Bayfront Ave, Singapore 018956', keywords: ['金沙', 'marina bay sands', 'lavo', '水舞', 'spectra', '賭場'], zone: 'mbs', coords: { lat: 1.2834, lng: 103.8607 }, mrt: 'Bayfront 站 (CE1/DT16)' },
+      { name: '濱海灣花園 (Gardens by the Bay)', address: '18 Marina Gardens Dr, Singapore 018953', keywords: ['濱海灣花園', 'gardens by the bay', '花穹', '雲霧林', '超級樹'], zone: 'mbs', coords: { lat: 1.2816, lng: 103.8636 }, mrt: 'Bayfront 站 (CE1/DT16)' },
+      { name: '魚尾獅公園 (Merlion Park)', address: '1 Fullerton Rd, Singapore 049213', keywords: ['魚尾獅', 'merlion', 'fullerton', '浮爾頓'], zone: 'marina', coords: { lat: 1.2868, lng: 103.8545 }, mrt: 'Raffles Place 站 (NS26/EW14)' },
+      { name: '新加坡摩天觀景輪 (Singapore Flyer)', address: '30 Raffles Ave., Singapore 039803', keywords: ['摩天輪', 'flyer', '螺旋橋'], zone: 'marina', coords: { lat: 1.2893, lng: 103.8631 }, mrt: 'Promenade 站 (CC4/DT15)' },
+      { name: '牛車水 / 麥士威熟食中心 (Maxwell Food Centre)', address: '1 Kadayanallur St, Singapore 069184', keywords: ['牛車水', 'chinatown', '麥士威', 'maxwell', '天天', '佛牙寺', '寶塔街'], zone: 'chinatown', coords: { lat: 1.2803, lng: 103.8448 }, mrt: 'Chinatown 站 (NE4/DT19)' },
+      { name: '松發肉骨茶 新橋路總店 (Song Fa Bak Kut Teh)', address: '11 New Bridge Rd, #01-01, Singapore 059383', keywords: ['松發', 'song fa', '肉骨茶'], zone: 'hotel', coords: { lat: 1.2891, lng: 103.8477 }, mrt: 'Clarke Quay 站 (NE5)' },
+      { name: '珍寶海鮮 克拉碼頭河濱坊 (JUMBO Seafood Riverside)', address: '30 Merchant Rd, #01-01/02 Riverside Point, Singapore 058282', keywords: ['珍寶', 'jumbo', '辣椒螃蟹', '克拉碼頭', 'clarke quay'], zone: 'hotel', coords: { lat: 1.2895, lng: 103.8446 }, mrt: 'Clarke Quay 站 (NE5)' },
+      { name: '亞坤咖椰吐司 總店 (Ya Kun Kaya Toast China Square)', address: '18 China St, #01-01, Singapore 049560', keywords: ['亞坤', 'ya kun', '咖椰', '早餐'], zone: 'chinatown', coords: { lat: 1.2846, lng: 103.8479 }, mrt: 'Telok Ayer 站 (DT18)' },
+      { name: '老巴剎美食廣場 (Lau Pa Sat)', address: '18 Raffles Quay, Singapore 048582', keywords: ['老巴剎', 'lau pa sat', '沙爹'], zone: 'cbd', coords: { lat: 1.2806, lng: 103.8504 }, mrt: 'Telok Ayer 站 (DT18) / Raffles Place 站' },
+      { name: '新加坡環球影城 (Universal Studios Singapore)', address: '8 Sentosa Gateway, Singapore 098269', keywords: ['環球', 'universal', '聖淘沙', 'sentosa'], zone: 'sentosa', coords: { lat: 1.2540, lng: 103.8238 }, mrt: 'HarbourFront 站 (NE1/CC29) 轉聖淘沙捷運' },
+      { name: 'S.E.A. 海洋館 (S.E.A. Aquarium Sentosa)', address: '8 Sentosa Gateway, Resorts World Sentosa, Singapore 098269', keywords: ['海洋館', '水族館', 'sea aquarium', '聖淘沙', 'sentosa'], zone: 'sentosa', coords: { lat: 1.2583, lng: 103.8205 }, mrt: 'HarbourFront 站 轉聖淘沙捷運至 Waterfront 站' },
+      { name: '怡豐城購物中心 (VivoCity)', address: '1 HarbourFront Walk, Singapore 098585', keywords: ['怡豐城', 'vivocity', 'harbourfront', '聖淘沙'], zone: 'sentosa', coords: { lat: 1.2644, lng: 103.8222 }, mrt: 'HarbourFront 站 (NE1/CC29)' },
+      { name: '新加坡夜間野生動物園 (Night Safari)', address: '80 Mandai Lake Rd, Singapore 729826', keywords: ['夜間動物園', 'night safari', '動物園', 'zoo', '河川生態園', '飛禽公園', 'mandai'], zone: 'mandai', coords: { lat: 1.4022, lng: 103.7880 }, mrt: 'Khatib 站 (NS14) 轉萬態接駁巴士' },
+      { name: '發起人肉骨茶 馬里士他路總店 (Founder Bak Kut Teh)', address: '347 Balestier Rd, Singapore 329777', keywords: ['發起人', 'founder', '馬里士他', 'balestier', '肉骨茶'], zone: 'balestier', coords: { lat: 1.3245, lng: 103.8529 }, mrt: 'Novena 站 (NS20) 轉公車' },
+      { name: '黃亞細肉骨茶 仰光路總店 (NG AH SIO Bak Kut Teh)', address: '208 Rangoon Rd, Singapore 218453', keywords: ['黃亞細', 'ng ah sio', '花拉公園', 'farrer park', '仰光路', '肉骨茶'], zone: 'farrer', coords: { lat: 1.3148, lng: 103.8548 }, mrt: 'Farrer Park 站 (NE8)' },
+      { name: '烏節路商圈 / ION Orchard', address: '2 Orchard Turn, Singapore 238801', keywords: ['烏節', 'orchard', 'ion', '義安城', '高島屋', '索美塞'], zone: 'orchard', coords: { lat: 1.3040, lng: 103.8318 }, mrt: 'Orchard 站 (NS22/TE14)' },
+      { name: '哈芝巷 / 甘榜格南 (Haji Lane & Sultan Mosque)', address: '21 Haji Ln, Singapore 189214', keywords: ['哈芝巷', 'haji lane', '武吉士', 'bugis', '甘榜格南', '蘇丹回教堂'], zone: 'bugis', coords: { lat: 1.3008, lng: 103.8590 }, mrt: 'Bugis 站 (EW12/DT14)' },
+      { name: '小印度 / 竹腳中心 (Little India & Tekka Centre)', address: '665 Buffalo Rd, Singapore 210665', keywords: ['小印度', 'little india', '竹腳', 'tekka', '慕斯達法'], zone: 'littleindia', coords: { lat: 1.3066, lng: 103.8492 }, mrt: 'Little India 站 (NE7/DT12)' },
+      { name: '新加坡國家美術館 (National Gallery Singapore)', address: '1 St Andrew\'s Rd, Singapore 178957', keywords: ['美術館', 'national gallery', '市政廳', 'city hall'], zone: 'marina', coords: { lat: 1.2902, lng: 103.8515 }, mrt: 'City Hall 站 (NS25/EW13)' }
+    ];
+
+    function enrichLocationMetadata(title, location) {
+      const combined = `${title || ''} ${location || ''}`.toLowerCase();
+      for (const entry of SG_LANDMARK_DATABASE) {
+        if (entry.keywords.some(kw => combined.includes(kw))) {
+          return { zone: entry.zone, coords: entry.coords, mrt: entry.mrt };
+        }
+      }
+      return { zone: 'custom', coords: null, mrt: null };
+    }
+
+    // Smart Route & Transport Engine between any two consecutive stops
+    function getTransportRecommendation(fromItem, toItem) {
+      // Auto-enrich metadata if item was user-created or lacked coordinates
+      const fromMeta = (fromItem.coords && fromItem.zone) ? fromItem : { ...fromItem, ...enrichLocationMetadata(fromItem.title, fromItem.location) };
+      const toMeta = (toItem.coords && toItem.zone) ? toItem : { ...toItem, ...enrichLocationMetadata(toItem.title, toItem.location) };
+
+      const originQuery = encodeURIComponent(fromItem.location || fromItem.title);
+      const destQuery = encodeURIComponent(toItem.location || toItem.title);
+      const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=${originQuery}&destination=${destQuery}&travelmode=transit`;
+
+      const z1 = fromMeta.zone || '';
+      const z2 = toMeta.zone || '';
+      const pair = [z1, z2].sort().join('-');
+      const mrtHint = (fromMeta.mrt && toMeta.mrt)
+        ? `地鐵 MRT：從【${fromMeta.mrt}】搭乘至【${toMeta.mrt}】`
+        : null;
+
+      // Same building / immediate complex cases
+      if (z1 === 'mbs' && z2 === 'mbs') {
+        return {
+          modeTag: '🚶 館內步行直達（約 5～12 分鐘）',
+          familyPick: '沿著金沙酒店與購物商城室內冷氣連通道步行即可抵達，免吹風日曬，長輩走起來非常輕鬆。',
+          altPick: '注意電梯尖峰時間（約 19:30），預留 10 分鐘下樓移動。',
+          dirUrl
+        };
+      }
+      if (z1 === 'changi' && z2 === 'changi') {
+        return {
+          modeTag: '🚶 航廈連通道步行（約 5～8 分鐘）',
+          familyPick: '樟宜機場 T3 入境大廳 2 樓設有空調行人天橋，推行李車即可直接走進星耀樟宜 (Jewel)。',
+          altPick: '若需往返 T1/T2，可搭乘免費 Skytrain 高架電車。',
+          dirUrl
+        };
+      }
+      if (z1 === 'mandai' && z2 === 'mandai') {
+        return {
+          modeTag: '🚶 園區內步行 / 遊園車',
+          familyPick: '從園區入口餐廳步行約 3 分鐘即達驗票口，入園後建議優先搭乘遊園導覽車 (Tram) 節省體力。',
+          altPick: '請於 20:10 前步行至「夜精靈劇場」排隊入場。',
+          dirUrl
+        };
+      }
+      if ((z1 === 'hotel' && z2 === 'chinatown') || (z1 === 'chinatown' && z2 === 'hotel')) {
+        return {
+          modeTag: '🚶 輕鬆步行（約 5～8 分鐘 / 450 公尺）',
+          familyPick: '從富麗華飯店過馬路即可抵達牛車水核心區與松發肉骨茶，距離極近不需搭車。',
+          altPick: '若長輩累了或下雨，搭乘地鐵僅 1 站（Chinatown NE4 / DT19）。',
+          dirUrl
+        };
+      }
+
+      // Specific Major Singapore Corridor Rules
+      if (pair === 'changi-hotel') {
+        return {
+          modeTag: '🚕 4人家庭首選：Grab / 計程車（約 22～28 分鐘）',
+          familyPick: '攜帶四件大行李強烈推薦叫 1 台 GrabCar (6人座更寬敞) 或機場排班計程車，車資約 SGD 24～32（四人平分每人約台幣 180 元），直達飯店門口免搬行李上下樓！',
+          altPick: '地鐵 MRT：搭東西線 (綠線) 至 Outram Park 轉東北線 (紫線) 到 Chinatown 站，約 50 分鐘，四人車資約 SGD 8.4。',
+          dirUrl
+        };
+      }
+      if (pair === 'hotel-mbs' || pair === 'chinatown-mbs') {
+        return {
+          modeTag: '🚕 4人家庭首選：Grab / 計程車（約 10～14 分鐘）',
+          familyPick: '從牛車水/飯店出發車程僅 10 分鐘，車資約 SGD 9～13（四人分攤與搭地鐵差不多，直接送到金沙門口免走地下通道）。',
+          altPick: '地鐵 MRT：從 Chinatown 站搭藍線 (Downtown Line) 直達 Bayfront 站（僅 3 站、約 15 分鐘），四人車資約 SGD 5.2。',
+          dirUrl
+        };
+      }
+      if (pair === 'hotel-marina' || pair === 'chinatown-marina') {
+        return {
+          modeTag: '🚕 4人家庭首選：Grab / 計程車（約 8～12 分鐘）',
+          familyPick: '車程不到 10 分鐘，車資約 SGD 8～11，下車即是魚尾獅公園旁。',
+          altPick: '地鐵 MRT：搭紫線至 Clarke Quay 站或綠線至 Raffles Place 站 (H 出口)，步行約 7 分鐘。',
+          dirUrl
+        };
+      }
+      if (pair === 'marina-mbs') {
+        return {
+          modeTag: '🚶 濱海灣景觀散步（約 15 分鐘）或 Grab（5 分鐘）',
+          familyPick: '沿著螺旋橋 (Helix Bridge) 或金禧橋散步風景極美；若天氣炎熱或帶長輩，叫 Grab 僅需 5 分鐘（約 SGD 7～9）。',
+          altPick: '地鐵 MRT：Raffles Place 站搭紅線至 Marina Bay 轉黃線到 Bayfront 站（約 15 分鐘）。',
+          dirUrl
+        };
+      }
+      if (pair === 'hotel-sentosa' || pair === 'chinatown-sentosa') {
+        return {
+          modeTag: '🚕 4人家庭首選：Grab / 計程車直達聖淘沙（約 15～20 分鐘）',
+          familyPick: '直接叫 Grab 開進聖淘沙名勝世界地下停車場（已含入島費），車資約 SGD 13～18，免去轉乘捷運與聖淘沙輕軌的排隊時間！',
+          altPick: '地鐵+輕軌：Chinatown 搭紫線至 HarbourFront 站，進怡豐城 (VivoCity) 3 樓轉乘聖淘沙捷運（每人入島費 SGD 4）。',
+          dirUrl
+        };
+      }
+      if (pair.includes('mandai')) {
+        return {
+          modeTag: '🚕 4人家庭唯一推薦：Grab / 計程車直達（約 35～45 分鐘）',
+          familyPick: '夜間動物園位於北區郊外無地鐵直達！四人共乘 Grab 單程約 SGD 26～35，點對點直達園區門口最省時省力（回程建議在園區指定上車點叫 Grab）。',
+          altPick: '大眾運輸：搭地鐵紅線至 Khatib 站，轉乘萬態接駁巴士 Mandai Khatib Shuttle（每人 SGD 2.5），全程約 65～75 分鐘。',
+          dirUrl
+        };
+      }
+      if (pair.includes('balestier') || pair.includes('farrer')) {
+        return {
+          modeTag: '🚕 4人家庭首選：Grab / 計程車（約 15～20 分鐘）',
+          familyPick: '馬里士他路（發起人肉骨茶）無地鐵站直達，四人叫 Grab 車資約 SGD 11～15，吃飽直接搭車回飯店休息最舒服。',
+          altPick: '地鐵+步行：黃亞細肉骨茶可搭紫線至 Farrer Park 站 (B 出口) 步行 6 分鐘；發起人需搭至 Novena 站再轉公車或步行 15 分鐘。',
+          dirUrl
+        };
+      }
+
+      // Coordinate-based Haversine calculation for any matched SG landmark or custom point
+      if (fromMeta.coords && toMeta.coords) {
+        const R = 6371;
+        const dLat = (toMeta.coords.lat - fromMeta.coords.lat) * Math.PI / 180;
+        const dLon = (toMeta.coords.lng - fromMeta.coords.lng) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                  Math.cos(fromMeta.coords.lat * Math.PI / 180) * Math.cos(toMeta.coords.lat * Math.PI / 180) *
+                  Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const distKm = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+        if (distKm < 0.8) {
+          const walkMins = Math.max(4, Math.round(distKm * 15));
+          return {
+            modeTag: `🚶 步行即可抵達（約 ${walkMins} 分鐘 / ${Math.round(distKm * 1000)} 公尺）`,
+            familyPick: '兩點距離很近，沿途步行即可輕鬆抵達。',
+            altPick: '若遇午後雷陣雨，可用 Grab 呼叫短程計程車（約 SGD 7～9）。',
+            dirUrl
+          };
+        }
+        const driveMins = Math.max(8, Math.round(distKm * 2.2 + 5));
+        const estFareLow = Math.max(8, Math.round(4.5 + distKm * 1.1));
+        const estFareHigh = estFareLow + 4;
+        const transitMins = Math.round(distKm * 3.5 + 12);
+
+        return {
+          modeTag: `🚕 4人推薦 Grab / 計程車（約 ${driveMins} 分鐘・直線 ${distKm.toFixed(1)} km）`,
+          familyPick: `四人共乘 1 台 Grab 預估車資約 SGD ${estFareLow}～${estFareHigh}，點對點直達免轉車，適合長輩與家庭同行。`,
+          altPick: mrtHint
+            ? `${mrtHint}（預估約 ${transitMins} 分鐘，四人車資合計約 SGD 6～9）。`
+            : `地鐵 MRT / 巴士大眾運輸預估約 ${transitMins} 分鐘（四人車資合計約 SGD 6～9）。`,
+          dirUrl
+        };
+      }
+
+      // Generic fallback when user enters an unrecognized custom address
+      return {
+        modeTag: '🚕 4人家庭推薦：Grab / 計程車 或 地鐵 MRT',
+        familyPick: '四人同行建議直接開啟 Grab APP 輸入目的地叫車，平分車資划算且免轉車步行。',
+        altPick: mrtHint
+          ? `${mrtHint}，或點擊右側「Google 路線導航」查看即時地鐵轉乘。`
+          : '可點擊右側「Google 路線導航」查看即時地鐵與巴士轉乘路線。',
+        dirUrl
+      };
+    }
 
     function renderDayTabs() {
       const container = document.getElementById('dayTabsContainer');
@@ -828,11 +1205,13 @@
           <button onclick="selectDay(${day})"
                   class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shrink-0 ${
                     isActive
-                      ? 'bg-resort-teal text-white shadow-sm'
+                      ? 'bg-marina-900 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }">
             <span>Day ${day}</span>
-            <span class="text-[11px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-600'}">${count}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[11px] ${
+              isActive ? 'bg-resort-teal text-white' : 'bg-white text-slate-600'
+            }">${count}</span>
           </button>
         `;
       }).join('');
@@ -842,53 +1221,90 @@
       activeDay = day;
       renderDayTabs();
       renderTimeline();
-      renderPool(); // Update "+ 加入 Day X" button labels
+      renderPool();
     }
 
     function renderTimeline() {
-      document.getElementById('currentDayTitle').textContent = `Day ${activeDay} 行程表`;
-      document.getElementById('currentDaySubtitle').textContent = DAY_LABELS[activeDay].desc;
+      const info = DAY_LABELS[activeDay] || { short: `Day ${activeDay}`, desc: '' };
+      document.getElementById('currentDayTitle').textContent = `${info.short} 行程表`;
+      document.getElementById('currentDaySubtitle').textContent = info.desc;
       document.getElementById('hintDayNum').textContent = activeDay;
 
-      const list = itinerary[activeDay] || [];
       const container = document.getElementById('timelineContainer');
+      const list = itinerary[activeDay] || [];
 
       if (list.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-8 bg-slate-50 rounded-2xl border border-slate-100">
-            <p class="text-3xl mb-2">🗺️</p>
-            <p class="font-bold text-slate-700">Day ${activeDay} 目前還沒有安排行程</p>
-            <p class="text-xs text-slate-500 mt-1">請從「推薦景點與肉骨茶待選池」直接點擊加入！</p>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-2">
+            <p class="text-2xl">🗺️</p>
+            <p class="font-bold text-slate-700 text-sm">Day ${activeDay} 目前尚未安排景點</p>
+            <p class="text-xs text-slate-500">請從「推薦景點與肉骨茶待選池」點選加入，或按右上角「+ 自訂行程」</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = list.map((item, idx) => `
-        <div class="relative bg-slate-50 hover:bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs transition group">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-lg bg-marina-900 text-white text-xs font-bold tracking-wide">${item.time}</span>
-              ${item.badge ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">${item.badge}</span>` : ''}
-            </div>
-            <div class="flex items-center gap-1">
-              ${idx > 0 ? `<button onclick="moveItem(${idx}, -1)" title="上移" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-marina-900 text-xs">↑</button>` : ''}
-              ${idx < list.length - 1 ? `<button onclick="moveItem(${idx}, 1)" title="下移" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-marina-900 text-xs">↓</button>` : ''}
-              <button onclick="openEditItemModal('${item.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold">編輯</button>
-              <button onclick="removeItem('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-bold">移除</button>
-            </div>
-          </div>
+      container.innerHTML = list.map((item, idx) => {
+        const mapSearchUrl = item.mapQuery
+          ? `https://www.google.com/maps/search/?api=1&query=${item.mapQuery}`
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location || item.title)}`;
 
-          <h4 class="font-black text-base text-marina-900">${item.title}</h4>
-          ${item.location ? `
-            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1 text-xs text-teal-700 hover:text-teal-900 font-medium mt-1 underline">
-              <span>📍</span><span>${item.location}</span>
-            </a>
-          ` : ''}
-          ${item.note ? `<p class="text-xs sm:text-sm text-slate-600 mt-2 bg-white p-2.5 rounded-xl border border-slate-100 leading-relaxed">${item.note}</p>` : ''}
-        </div>
-      `).join('');
+        // Build automatic route recommendation card to the NEXT stop
+        let routeCardHtml = '';
+        if (idx < list.length - 1) {
+          const nextItem = list[idx + 1];
+          const route = getTransportRecommendation(item, nextItem);
+          routeCardHtml = `
+            <div class="my-2.5 ml-3 sm:ml-5 pl-3.5 border-l-2 border-dashed border-teal-400">
+              <div class="bg-teal-50/80 border border-teal-200 rounded-xl p-3 text-xs space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-black text-teal-900 flex items-center gap-1">
+                    <span>🧭</span> 下一站交通推薦：${route.modeTag}
+                  </span>
+                  <a href="${route.dirUrl}" target="_blank" rel="noopener noreferrer"
+                     class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold text-[11px] shadow-2xs transition inline-flex items-center gap-1">
+                    <span>🗺️</span> Google 路線導航
+                  </a>
+                </div>
+                <p class="text-slate-700 leading-relaxed"><b>👨‍👩‍👧‍👦 家庭首選：</b>${route.familyPick}</p>
+                <p class="text-slate-500 leading-relaxed"><b>🚇 替代方案：</b>${route.altPick}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div>
+            <div class="relative bg-slate-50 hover:bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs transition group">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-marina-900 text-white text-xs font-bold tracking-wide">${item.time}</span>
+                  ${item.badge ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">${item.badge}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1">
+                  ${idx > 0 ? `<button onclick="moveItem(${idx}, -1)" title="上移" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-marina-900 text-xs">↑</button>` : ''}
+                  ${idx < list.length - 1 ? `<button onclick="moveItem(${idx}, 1)" title="下移" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-marina-900 text-xs">↓</button>` : ''}
+                  <button onclick="openEditItemModal('${item.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold">編輯</button>
+                  <button onclick="removeItem('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-bold">移除</button>
+                </div>
+              </div>
+
+              <h4 class="font-black text-base text-marina-900">${item.title}</h4>
+              ${item.location ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
+                  <span class="text-xs text-slate-600 font-medium">📍 ${item.location}</span>
+                  <a href="${mapSearchUrl}" target="_blank" rel="noopener noreferrer"
+                     class="shrink-0 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition inline-flex items-center gap-1">
+                    <span>📍</span> Google 地圖位置
+                  </a>
+                </div>
+              ` : ''}
+              ${item.note ? `<p class="text-xs sm:text-sm text-slate-600 mt-2 bg-white p-2.5 rounded-xl border border-slate-100 leading-relaxed">${item.note}</p>` : ''}
+            </div>
+            ${routeCardHtml}
+          </div>
+        `;
+      }).join('');
     }
 
     function filterPool(category) {
@@ -909,15 +1325,22 @@
 
       container.innerHTML = filtered.map(item => `
         <div draggable="true"
+             data-pool-id="${item.id}"
              ondragstart="handleDragStart(event, '${item.id}')"
              ondragend="handleDragEnd(event)"
-             class="cursor-grab active:cursor-grabbing bg-slate-50 hover:bg-teal-50/50 border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition shadow-2xs">
+             ontouchstart="handleTouchStart(event, '${item.id}')"
+             ontouchmove="handleTouchMove(event)"
+             ontouchend="handleTouchEnd(event)"
+             class="cursor-grab active:cursor-grabbing bg-slate-50 hover:bg-teal-50/50 border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition shadow-2xs select-none">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2">
               <span class="text-xl mt-0.5">${item.icon}</span>
               <div>
                 <h4 class="font-bold text-sm text-marina-900 leading-snug">${item.title}</h4>
-                <p class="text-[11px] text-slate-500 mt-0.5">📍 ${item.location}</p>
+                <a href="https://www.google.com/maps/search/?api=1&query=${item.mapQuery}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1 text-[11px] text-blue-700 hover:underline font-medium mt-0.5">
+                  <span>📍</span><span>${item.location} (看地圖)</span>
+                </a>
               </div>
             </div>
             <button onclick="addPoolItemToDay('${item.id}')"
@@ -959,6 +1382,77 @@
       }
     }
 
+    // Mobile Touch Drag-and-Drop Polyfill for Phones & Tablets
+    let touchDragPoolId = null;
+    let touchDragGhost = null;
+    let touchMoved = false;
+
+    function handleTouchStart(e, poolId) {
+      if (e.target.closest('button') || e.target.closest('a')) return;
+      touchDragPoolId = poolId;
+      touchMoved = false;
+    }
+
+    function handleTouchMove(e) {
+      if (!touchDragPoolId) return;
+      const touch = e.touches[0];
+      if (!touchMoved) {
+        touchMoved = true;
+        const poolItem = RECOMMENDED_POOL.find(p => p.id === touchDragPoolId);
+        if (poolItem) {
+          touchDragGhost = document.createElement('div');
+          touchDragGhost.className = 'fixed z-50 pointer-events-none bg-marina-900 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-2xl opacity-90';
+          touchDragGhost.textContent = `${poolItem.icon} 拖曳加入 Day ${activeDay}`;
+          document.body.appendChild(touchDragGhost);
+        }
+      }
+      if (touchDragGhost) {
+        e.preventDefault();
+        touchDragGhost.style.left = `${touch.clientX - 60}px`;
+        touchDragGhost.style.top = `${touch.clientY - 40}px`;
+        const dropZone = document.getElementById('dayDropZone');
+        const rect = dropZone.getBoundingClientRect();
+        const isOver = touch.clientX >= rect.left && touch.clientX <= rect.right &&
+                       touch.clientY >= rect.top && touch.clientY <= rect.bottom;
+        dropZone.classList.toggle('drop-zone-active', isOver);
+      }
+    }
+
+    function handleTouchEnd(e) {
+      if (touchDragGhost) {
+        touchDragGhost.remove();
+        touchDragGhost = null;
+      }
+      const dropZone = document.getElementById('dayDropZone');
+      dropZone.classList.remove('drop-zone-active');
+
+      if (touchDragPoolId && touchMoved && e.changedTouches.length > 0) {
+        const touch = e.changedTouches[0];
+        const rect = dropZone.getBoundingClientRect();
+        if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+            touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+          addPoolItemToDay(touchDragPoolId);
+        }
+      }
+      touchDragPoolId = null;
+      touchMoved = false;
+    }
+
+    function sortDayByTime() {
+      const list = itinerary[activeDay] || [];
+      if (list.length < 2) return;
+      list.sort((a, b) => {
+        const parseStartMins = (str) => {
+          const match = (str || '').match(/(\d{1,2}):(\d{2})/);
+          return match ? parseInt(match[1], 10) * 60 + parseInt(match[2], 10) : 9999;
+        };
+        return parseStartMins(a.time) - parseStartMins(b.time);
+      });
+      saveAllState();
+      renderTimeline();
+      showToast(`已依時間順序排列 Day ${activeDay} 並重算交通路線`);
+    }
+
     function addPoolItemToDay(poolId) {
       const poolItem = RECOMMENDED_POOL.find(p => p.id === poolId);
       if (!poolItem) return;
@@ -968,6 +1462,9 @@
         time: poolItem.defaultTime,
         title: `${poolItem.icon} ${poolItem.title}`,
         location: poolItem.location,
+        mapQuery: poolItem.mapQuery,
+        coords: poolItem.coords,
+        zone: poolItem.zone,
         note: poolItem.note,
         badge: poolItem.category === 'food' ? '美食推薦' : '推薦景點'
       };
@@ -1003,6 +1500,8 @@
       document.getElementById('editItemTitle').value = '';
       document.getElementById('editItemLocation').value = '';
       document.getElementById('editItemNote').value = '';
+      document.getElementById('placeAutocompleteDropdown').classList.add('hidden');
+      updateMiniMapEmbed('Furama City Centre Singapore', '輸入景點或餐廳名稱即可自動定位小地圖');
       document.getElementById('itemModal').classList.remove('hidden');
     }
 
@@ -1015,7 +1514,102 @@
       document.getElementById('editItemTitle').value = item.title;
       document.getElementById('editItemLocation').value = item.location || '';
       document.getElementById('editItemNote').value = item.note || '';
+      document.getElementById('placeAutocompleteDropdown').classList.add('hidden');
+      updateMiniMapEmbed(item.location || item.title, `目前定位：${item.location || item.title}`);
       document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    // Google-Maps-like Live Keyword Search & Mini-Map Preview Engine
+    let miniMapDebounceTimer = null;
+
+    function handleLocationSearchInput(rawVal) {
+      const query = (rawVal || '').trim().toLowerCase();
+      const dropdown = document.getElementById('placeAutocompleteDropdown');
+
+      if (!query) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const matches = SG_LANDMARK_DATABASE.filter(entry =>
+        entry.name.toLowerCase().includes(query) ||
+        entry.address.toLowerCase().includes(query) ||
+        entry.keywords.some(kw => kw.includes(query) || query.includes(kw))
+      ).slice(0, 6);
+
+      let html = matches.map((m, idx) => `
+        <button type="button" onclick="selectSuggestedPlace(${SG_LANDMARK_DATABASE.indexOf(m)})"
+                class="w-full text-left px-3 py-2.5 hover:bg-teal-50 transition flex items-start justify-between gap-2">
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-marina-900">📍 ${m.name}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${m.address}</p>
+          </div>
+          <span class="text-[10px] bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded-full shrink-0">套用定位</span>
+        </button>
+      `).join('');
+
+      // Always offer direct Google Maps search option for any custom keyword
+      html += `
+        <button type="button" onclick="searchCustomKeywordOnMiniMap()"
+                class="w-full text-left px-3 py-2.5 bg-blue-50/70 hover:bg-blue-100 transition flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-blue-800">🔎 直接在新加坡小地圖搜尋「${rawVal.trim()}」</span>
+          <span class="text-[11px] text-blue-700 font-bold shrink-0">預覽 ➔</span>
+        </button>
+      `;
+
+      dropdown.innerHTML = html;
+      dropdown.classList.remove('hidden');
+      scheduleMiniMapUpdate();
+    }
+
+    function selectSuggestedPlace(dbIndex) {
+      const entry = SG_LANDMARK_DATABASE[dbIndex];
+      if (!entry) return;
+      document.getElementById('editItemTitle').value = entry.name;
+      document.getElementById('editItemLocation').value = entry.address;
+      document.getElementById('placeAutocompleteDropdown').classList.add('hidden');
+      updateMiniMapEmbed(entry.address, `已定位：${entry.name}（最近地鐵：${entry.mrt}）`);
+    }
+
+    function searchCustomKeywordOnMiniMap() {
+      const titleVal = document.getElementById('editItemTitle').value.trim();
+      const locVal = document.getElementById('editItemLocation').value.trim();
+      if (!locVal && titleVal) {
+        document.getElementById('editItemLocation').value = `${titleVal}, Singapore`;
+      }
+      document.getElementById('placeAutocompleteDropdown').classList.add('hidden');
+      triggerMiniMapPreview();
+    }
+
+    function scheduleMiniMapUpdate() {
+      clearTimeout(miniMapDebounceTimer);
+      miniMapDebounceTimer = setTimeout(() => {
+        triggerMiniMapPreview();
+      }, 650);
+    }
+
+    function triggerMiniMapPreview() {
+      const titleVal = document.getElementById('editItemTitle').value.trim();
+      const locVal = document.getElementById('editItemLocation').value.trim();
+      const searchTarget = locVal || (titleVal ? `${titleVal} Singapore` : 'Singapore');
+      updateMiniMapEmbed(searchTarget, `小地圖預覽：${titleVal || locVal || '新加坡'}`);
+    }
+
+    function updateMiniMapEmbed(queryText, statusLabel) {
+      const encoded = encodeURIComponent(queryText);
+      const iframe = document.getElementById('miniMapIframe');
+      const statusEl = document.getElementById('miniMapStatusText');
+      const extLink = document.getElementById('miniMapExternalLink');
+
+      if (iframe) {
+        iframe.src = `https://maps.google.com/maps?q=${encoded}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      }
+      if (statusEl && statusLabel) {
+        statusEl.textContent = `🗺️ ${statusLabel}`;
+      }
+      if (extLink) {
+        extLink.href = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+      }
     }
 
     function saveItineraryItem(e) {
@@ -1025,18 +1619,32 @@
       const title = document.getElementById('editItemTitle').value.trim();
       const location = document.getElementById('editItemLocation').value.trim();
       const note = document.getElementById('editItemNote').value.trim();
+      const meta = enrichLocationMetadata(title, location);
+      const mapQuery = encodeURIComponent(`${title} ${location || 'Singapore'}`);
 
       if (id) {
         const idx = itinerary[activeDay].findIndex(i => i.id === id);
         if (idx !== -1) {
-          itinerary[activeDay][idx] = { ...itinerary[activeDay][idx], time, title, location, note };
+          itinerary[activeDay][idx] = {
+            ...itinerary[activeDay][idx],
+            time,
+            title,
+            location,
+            note,
+            mapQuery,
+            zone: meta.zone,
+            coords: meta.coords
+          };
         }
       } else {
         itinerary[activeDay].push({
           id: 'custom-' + Date.now(),
           time,
           title,
-          location,
+          location: location || 'Singapore',
+          mapQuery,
+          zone: meta.zone,
+          coords: meta.coords,
           note,
           badge: '自訂行程'
         });
@@ -1046,7 +1654,7 @@
       renderDayTabs();
       renderTimeline();
       closeModal('itemModal');
-      showToast('行程已更新儲存');
+      showToast('行程已更新並自動推算交通路線');
     }
 
     function openResetModal() {
@@ -1060,6 +1668,57 @@
       renderTimeline();
       closeModal('resetModal');
       showToast('已重設回預設行程');
+    }
+
+    // Family LINE Sync Code (Base64 UTF-8 Safe Encode/Decode)
+    function openSyncModal() {
+      document.getElementById('importSyncTextarea').value = '';
+      document.getElementById('syncModal').classList.remove('hidden');
+    }
+
+    function copyItinerarySyncCode() {
+      try {
+        const jsonStr = JSON.stringify(itinerary);
+        const encoded = 'SGTRIP:' + btoa(unescape(encodeURIComponent(jsonStr)));
+        const tempInput = document.createElement('textarea');
+        tempInput.value = encoded;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        const btnText = document.getElementById('copySyncBtnText');
+        btnText.textContent = '已複製！請至 LINE 貼上';
+        showToast('已複製行程同步碼，快貼到家庭群組吧！');
+        setTimeout(() => { btnText.textContent = '一鍵複製行程同步碼'; }, 2500);
+      } catch (err) {
+        showToast('產生同步碼失敗，請重試');
+      }
+    }
+
+    function applyItinerarySyncCode() {
+      const raw = (document.getElementById('importSyncTextarea').value || '').trim();
+      const cleanToken = raw.replace(/^[\s\S]*?(SGTRIP:[A-Za-z0-9+/=]+)[\s\S]*$/, '$1');
+      if (!cleanToken.startsWith('SGTRIP:')) {
+        showToast('⚠️ 同步碼格式不正確，請確認有完整複製');
+        return;
+      }
+      try {
+        const base64 = cleanToken.slice(7);
+        const decodedJson = decodeURIComponent(escape(atob(base64)));
+        const parsed = JSON.parse(decodedJson);
+        if (!parsed || typeof parsed !== 'object' || !parsed[1]) {
+          throw new Error('Invalid structure');
+        }
+        itinerary = parsed;
+        saveAllState();
+        renderDayTabs();
+        renderTimeline();
+        closeModal('syncModal');
+        showToast('🎉 已成功同步最新 5 天行程與交通路線！');
+      } catch (err) {
+        showToast('⚠️ 同步碼解析失敗，請確認未遺漏任何字元');
+      }
     }
 
     // -------------------- 6. RESTAURANTS & MENUS --------------------
