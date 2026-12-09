@@ -11,8 +11,58 @@
   <meta name="apple-mobile-web-app-title" content="新加坡家庭遊" />
   <meta name="theme-color" content="#0F172A" />
   
+  <!-- iOS Home Screen Icon (Explicit apple-touch-icon required by Safari) -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="https://placehold.co/180x180/0F172A/14B8A6.png?text=SG+Trip" />
+  <link rel="icon" type="image/png" sizes="192x192" href="https://placehold.co/192x192/0F172A/14B8A6.png?text=SG+Trip" />
+
   <!-- Embedded PWA Manifest -->
-  <link rel="manifest" href='data:application/manifest+json;utf8,{"name":"新加坡5天4夜家庭專屬手冊","short_name":"新加坡家庭遊","start_url":".","display":"standalone","background_color":"#F8FAFC","theme_color":"#0F172A","icons":[{"src":"https://placehold.co/192x192/0F172A/FFFFFF?text=SG+Trip","sizes":"192x192","type":"image/png"}]}' />
+  <link rel="manifest" href='data:application/manifest+json;utf8,{"name":"新加坡5天4夜家庭專屬手冊","short_name":"新加坡家庭遊","start_url":".","display":"standalone","background_color":"#F8FAFC","theme_color":"#0F172A","icons":[{"src":"https://placehold.co/192x192/0F172A/14B8A6.png?text=SG+Trip","sizes":"192x192","type":"image/png"}]}' />
+
+  <!-- Generate Crisp 180x180 PNG App Icon Locally via Canvas for Instant Offline iOS Support -->
+  <script>
+    (function generateIosAppIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Deep Marina Navy Background
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(0, 0, 180, 180);
+
+        // Teal Accent Border Frame
+        ctx.strokeStyle = '#0D9488';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(10, 10, 160, 160);
+
+        // Top Subtitle Badge
+        ctx.fillStyle = '#F59E0B';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SINGAPORE', 90, 56);
+
+        // Main Chinese Title
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 34px sans-serif';
+        ctx.fillText('新加坡', 90, 104);
+
+        // Bottom 5D4N Tag
+        ctx.fillStyle = '#5EEAD4';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('5天4夜家庭遊', 90, 144);
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        const touchLink = document.getElementById('appleTouchIcon');
+        if (touchLink && pngDataUrl) {
+          touchLink.href = pngDataUrl;
+        }
+      } catch (e) {
+        // Fallback to external PNG URL already set on link tag
+      }
+    })();
+  </script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
