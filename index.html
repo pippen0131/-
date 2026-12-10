@@ -425,26 +425,58 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 5: 新加坡旅遊攻略與注意事項 (TRAVEL GUIDE & TIPS) ==================== -->
+    <section id="tab-tips" class="tab-section hidden space-y-4">
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-r from-marina-900 via-marina-800 to-teal-900 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+        <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+          <span>💡</span> 新加坡家庭旅遊全攻略＆必看注意事項
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-200 mt-1">
+          行前必讀！彙整入境規範、嚴格罰款防雷、4人叫車省錢秘訣、熟食中心點餐文化與長輩舒適遊玩小撇步。
+        </p>
+
+        <!-- Category Filter Pills -->
+        <div class="flex gap-1.5 mt-3 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="filterTips('all')" id="tipFilter-all" class="tip-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-marina-900 shrink-0">全部攻略</button>
+          <button onclick="filterTips('law')" id="tipFilter-law" class="tip-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25 shrink-0">🚫 法規與禁帶物</button>
+          <button onclick="filterTips('entry')" id="tipFilter-entry" class="tip-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25 shrink-0">🛂 入境・退稅・網路</button>
+          <button onclick="filterTips('transport')" id="tipFilter-transport" class="tip-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25 shrink-0">🚕 4人交通與付款</button>
+          <button onclick="filterTips('food')" id="tipFilter-food" class="tip-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25 shrink-0">🍜 飲食文化與退桌</button>
+          <button onclick="filterTips('family')" id="tipFilter-family" class="tip-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/15 text-white hover:bg-white/25 shrink-0">👨‍👩‍👧‍👦 親子長輩撇步</button>
+        </div>
+      </div>
+
+      <!-- Tips Cards Grid -->
+      <div id="tipsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
   </main>
 
-  <!-- Bottom Navigation Bar (Mobile-First 4 Tabs) -->
+  <!-- Bottom Navigation Bar (Mobile-First 5 Tabs) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-    <div class="max-w-5xl mx-auto grid grid-cols-4 h-16 sm:h-18">
+    <div class="max-w-5xl mx-auto grid grid-cols-5 h-16 sm:h-18">
       <button onclick="switchTab('itinerary')" id="nav-itinerary" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-resort-teal font-bold border-t-2 border-resort-teal">
-        <span class="text-xl leading-none">🗓️</span>
-        <span class="text-xs">行程規劃</span>
+        <span class="text-lg sm:text-xl leading-none">🗓️</span>
+        <span class="text-[11px] sm:text-xs">行程規劃</span>
       </button>
       <button onclick="switchTab('restaurants')" id="nav-restaurants" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-marina-900 font-medium border-t-2 border-transparent">
-        <span class="text-xl leading-none">🍲</span>
-        <span class="text-xs">餐廳菜單</span>
+        <span class="text-lg sm:text-xl leading-none">🍲</span>
+        <span class="text-[11px] sm:text-xs">餐廳菜單</span>
+      </button>
+      <button onclick="switchTab('tips')" id="nav-tips" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-marina-900 font-medium border-t-2 border-transparent">
+        <span class="text-lg sm:text-xl leading-none">💡</span>
+        <span class="text-[11px] sm:text-xs">旅遊攻略</span>
       </button>
       <button onclick="switchTab('expenses')" id="nav-expenses" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-marina-900 font-medium border-t-2 border-transparent">
-        <span class="text-xl leading-none">💰</span>
-        <span class="text-xs">四人記帳</span>
+        <span class="text-lg sm:text-xl leading-none">💰</span>
+        <span class="text-[11px] sm:text-xs">四人記帳</span>
       </button>
       <button onclick="switchTab('checklist')" id="nav-checklist" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-marina-900 font-medium border-t-2 border-transparent">
-        <span class="text-xl leading-none">🎒</span>
-        <span class="text-xs">行前清單</span>
+        <span class="text-lg sm:text-xl leading-none">🎒</span>
+        <span class="text-[11px] sm:text-xs">行前清單</span>
       </button>
     </div>
   </nav>
@@ -940,9 +972,75 @@
       { id: 'chk-6', text: '英規三孔轉接頭（新加坡電壓 230V）', done: false }
     ];
 
+    const TRAVEL_TIPS_DATA = [
+      {
+        category: 'law',
+        badge: '🚫 嚴格法規與高額罰款防雷',
+        badgeColor: 'bg-rose-100 text-rose-900',
+        title: '千萬別觸犯！新加坡「六大重罰禁忌」',
+        items: [
+          '<b>電子菸完全違法（零容忍）：</b> 入境攜帶、持有或吸食電子菸最高罰款 <b>SGD 2,000（約台幣 4.8 萬）</b>，海關 X 光機查得非常嚴格，切勿帶出國！',
+          '<b>口香糖禁止攜帶入境：</b> 除醫療用途外禁止攜帶與販售口香糖。',
+          '<b>地鐵與公車內嚴禁飲食（連喝白開水都不行）：</b> 在車站付費區與車廂內喝水、吃東西最高罰款 <b>SGD 500</b>；榴槤更是嚴禁帶上大眾運輸與飯店。',
+          '<b>吸菸區限制：</b> 烏節路全區及多數有遮蔽的人行道禁菸，必須站在地上畫有「黃色方格」的指定吸菸區內吸菸，違者罰 SGD 200～1,000。',
+          '<b>22:30 後禁酒令：</b> 晚上 22:30 至隔日 07:00，超商與超市停止販售酒類，且禁止在公共場所飲酒（餐廳內用除外）。'
+        ]
+      },
+      {
+        category: 'entry',
+        badge: '🛂 入境通關・退稅・網路',
+        badgeColor: 'bg-blue-100 text-blue-900',
+        title: '樟宜機場快速通關＆購物退稅攻略',
+        items: [
+          '<b>SG Arrival Card 電子入境卡：</b> 抵達前 <b>3 天內</b>（含抵達當天）免費上 MyICA 官網或 APP 填寫，台灣護照可直接走<b>自動通關閘門 (Automated Lanes)</b>，不需排人工櫃檯，1 分鐘內秒過關！',
+          '<b>香菸免稅額為「零」：</b> 新加坡沒有免稅香菸額度，只要帶 1 根香菸入境就必須走紅色申報通道繳稅，未申報每包罰 SGD 200 起跳。',
+          '<b>購物退稅 (GST 9%)：</b> 同一天在同一間貼有 Tax Free 標誌的店消費滿 <b>SGD 100</b>，結帳時出示<b>實體護照正本</b>即可登錄電子退稅 (eTRS)。Day 5 在樟宜機場 T3 托運行李前，先到退稅機台掃描護照即可退回信用卡或現金。',
+          '<b>網路與插頭：</b> 台灣三家電信漫遊或買新加坡 Singtel/StarHub eSIM 皆可；電壓為 220-240V（手機充電器皆支援），插座為<b>英規三孔（八字型或品字型）</b>，富麗華飯店部分房型有萬國插座，但建議自備 2 顆轉接頭。'
+        ]
+      },
+      {
+        category: 'transport',
+        badge: '🚕 4人家庭交通與支付秘訣',
+        badgeColor: 'bg-teal-100 text-teal-900',
+        title: '四人同行怎麼搭車最省錢、最不累？',
+        items: [
+          '<b>台灣出發前先下載並綁定「Grab」APP：</b> 新加坡計程車隨手招車較難，Grab 是當地必備叫車神器！建議在台灣先完成手機簡訊認證並綁定海外回饋高的信用卡。',
+          '<b>4人短程搭 Grab 比地鐵更划算：</b> 4 個人搭地鐵單程合計約 SGD 5.2～8，而市區短程叫一台 Grab 只要 SGD 9～14，平均每人只多花台幣 20～30 元卻能<b>點對點冷氣直達門口</b>，帶長輩極推！',
+          '<b>搭地鐵免買 EZ-Link 交通卡：</b> 每人只要有一張具感應功能的<b>實體 Visa / Mastercard 信用卡（或 Apple Pay / Google Pay）</b>，進出地鐵與公車閘門直接刷卡感應即可，省去買卡製卡費 SGD 5 與儲值麻煩（注意：每人需各自刷一張卡，不可四人刷同一張）。',
+          '<b>公車上下車都要刷卡：</b> 搭乘新加坡雙層巴士時，前門上車刷一次卡、後門下車<b>務必再刷一次卡</b>，否則會被扣全程最高車資。'
+        ]
+      },
+      {
+        category: 'food',
+        badge: '🍜 熟食中心文化＆餐廳點餐撇步',
+        badgeColor: 'bg-amber-100 text-amber-900',
+        title: '內行人才懂的新加坡用餐規矩',
+        items: [
+          '<b>「Chope！」面紙佔位文化：</b> 在麥士威、老巴剎等熟食中心（Hawker Centre），看到桌上放著一包<b>隨身面紙、雨傘或名片</b>，代表已經有人佔位了，千萬不要坐下或把面紙拿走！你們也可以隨身帶小包面紙先佔位再去排隊買餐。',
+          '<b>吃完飯務必「自行回收餐盤」：</b> 熟食中心與美食街有強制規定，用完餐必須將餐盤、碗筷與垃圾端到附近的<b>「Tray Return 回收架」</b>，若將餐盤留在桌上未收，執法人員巡邏會開罰 SGD 300！',
+          '<b>餐廳帳單「++」的秘密：</b> 菜單標價寫 `SGD 42++` 代表結帳時會加上 <b>10% 服務費 + 9% 消費稅（實付約 1.199 倍）</b>；熟食中心與美食街則無「++」，只需付現金或 PayNow。',
+          '<b>Kopi 咖啡點餐暗號：</b> 早餐店點「Kopi」是加煉乳的甜咖啡；長輩若想喝無糖黑咖啡要說 <b>「Kopi O Kosong」</b>；少糖加奶則是 <b>「Kopi Siu Dai」</b>。',
+          '<b>自來水可生飲＆自備隨身水壺：</b> 新加坡自來水符合 WHO 生飲標準，但餐廳內用冰水通常需付費（SGD 1～2/杯），外出隨身帶保溫瓶裝水最省錢。'
+        ]
+      },
+      {
+        category: 'family',
+        badge: '👨‍👩‍👧‍👦 帶家人＆長輩舒適遊玩小撇步',
+        badgeColor: 'bg-purple-100 text-purple-900',
+        title: '四季如夏 32°C 避暑動線＆實用工具',
+        items: [
+          '<b>「洋蔥式穿法」應對 15°C 溫差：</b> 新加坡室外全年 30～33°C 濕熱，但地鐵、金沙商場、濱海灣花園冷氣館與夜間動物園夜晚卻只有 18～21°C，務必幫家人隨身帶一件<b>輕薄防曬抗UV外套</b>。',
+          '<b>午後雷陣雨應變：</b> 下午 14:00～16:00 常有短暫陣雨（通常 30 分鐘就停），行程安排上可把<b>濱海灣花園冷氣館（花穹/雲霧林）或金沙購物商城</b>排在午後時段。',
+          '<b>富麗華飯店周邊生活機能超強：</b> 飯店對面就是唐城坊（Chinatown Point）與珍珠坊，裡面有 <b>FairPrice 超市、松發肉骨茶分店、亞坤咖椰吐司、美珍香與林志源肉乾</b>，晚上回飯店前順路採購伴手禮超方便！',
+          '<b>金沙雙重燈光秀串聯小技巧：</b> 若某天晚上去濱海灣花園看 <b>19:45 超級樹燈光秀</b>（約 15 分鐘），結束後走天橋穿越金沙酒店前往戶外廣場，剛好可以無縫接軌看 <b>21:00 的金沙水舞秀</b>！'
+        ]
+      }
+    ];
+
     // -------------------- 2. STATE & STORAGE --------------------
     let activeDay = 1;
     let poolFilter = 'all';
+    let tipFilter = 'all';
     function safeLoadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -985,6 +1083,7 @@
       renderTimeline();
       renderPool();
       renderRestaurants();
+      renderTips();
       renderExpenses();
       renderChecklist();
 
@@ -1415,145 +1514,137 @@
       `).join('');
     }
 
-    // HTML5 Drag-and-Drop Handlers
+    // -------------------- 5.5 DRAG-DROP, TOUCH & ITINERARY ACTIONS --------------------
+    let draggedPoolId = null;
+    let touchDragPoolId = null;
+
     function handleDragStart(e, poolId) {
-      e.dataTransfer.setData('text/plain', poolId);
+      draggedPoolId = poolId;
       e.currentTarget.classList.add('dragging-item');
+      if (e.dataTransfer) {
+        e.dataTransfer.setData('text/plain', poolId);
+        e.dataTransfer.effectAllowed = 'copy';
+      }
     }
 
     function handleDragEnd(e) {
       e.currentTarget.classList.remove('dragging-item');
-      document.getElementById('dayDropZone').classList.remove('drop-zone-active');
+      document.getElementById('dayDropZone')?.classList.remove('drop-zone-active');
     }
 
     function handleDragOver(e) {
       e.preventDefault();
-      document.getElementById('dayDropZone').classList.add('drop-zone-active');
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      document.getElementById('dayDropZone')?.classList.add('drop-zone-active');
     }
 
     function handleDragLeave(e) {
-      document.getElementById('dayDropZone').classList.remove('drop-zone-active');
+      document.getElementById('dayDropZone')?.classList.remove('drop-zone-active');
     }
 
     function handleDrop(e) {
       e.preventDefault();
-      document.getElementById('dayDropZone').classList.remove('drop-zone-active');
-      const poolId = e.dataTransfer.getData('text/plain');
+      document.getElementById('dayDropZone')?.classList.remove('drop-zone-active');
+      const poolId = (e.dataTransfer && e.dataTransfer.getData('text/plain')) || draggedPoolId;
       if (poolId) {
         addPoolItemToDay(poolId);
+        draggedPoolId = null;
       }
     }
-
-    // Mobile Touch Drag-and-Drop Polyfill for Phones & Tablets
-    let touchDragPoolId = null;
-    let touchDragGhost = null;
-    let touchMoved = false;
 
     function handleTouchStart(e, poolId) {
       if (e.target.closest('button') || e.target.closest('a')) return;
       touchDragPoolId = poolId;
-      touchMoved = false;
+      e.currentTarget.classList.add('dragging-item');
     }
 
     function handleTouchMove(e) {
       if (!touchDragPoolId) return;
       const touch = e.touches[0];
-      if (!touchMoved) {
-        touchMoved = true;
-        const poolItem = RECOMMENDED_POOL.find(p => p.id === touchDragPoolId);
-        if (poolItem) {
-          touchDragGhost = document.createElement('div');
-          touchDragGhost.className = 'fixed z-50 pointer-events-none bg-marina-900 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-2xl opacity-90';
-          touchDragGhost.textContent = `${poolItem.icon} 拖曳加入 Day ${activeDay}`;
-          document.body.appendChild(touchDragGhost);
-        }
-      }
-      if (touchDragGhost) {
-        e.preventDefault();
-        touchDragGhost.style.left = `${touch.clientX - 60}px`;
-        touchDragGhost.style.top = `${touch.clientY - 40}px`;
-        const dropZone = document.getElementById('dayDropZone');
-        const rect = dropZone.getBoundingClientRect();
-        const isOver = touch.clientX >= rect.left && touch.clientX <= rect.right &&
-                       touch.clientY >= rect.top && touch.clientY <= rect.bottom;
-        dropZone.classList.toggle('drop-zone-active', isOver);
+      const dropZone = document.getElementById('dayDropZone');
+      if (!dropZone) return;
+      const rect = dropZone.getBoundingClientRect();
+      if (touch.clientX >= rect.left && touch.clientX <= rect.right && touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        dropZone.classList.add('drop-zone-active');
+      } else {
+        dropZone.classList.remove('drop-zone-active');
       }
     }
 
     function handleTouchEnd(e) {
-      if (touchDragGhost) {
-        touchDragGhost.remove();
-        touchDragGhost = null;
-      }
+      e.currentTarget.classList.remove('dragging-item');
       const dropZone = document.getElementById('dayDropZone');
+      if (!touchDragPoolId || !dropZone) {
+        touchDragPoolId = null;
+        return;
+      }
+      const touch = e.changedTouches[0];
+      const rect = dropZone.getBoundingClientRect();
       dropZone.classList.remove('drop-zone-active');
-
-      if (touchDragPoolId && touchMoved && e.changedTouches.length > 0) {
-        const touch = e.changedTouches[0];
-        const rect = dropZone.getBoundingClientRect();
-        if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
-            touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
-          addPoolItemToDay(touchDragPoolId);
-        }
+      if (touch.clientX >= rect.left && touch.clientX <= rect.right && touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        addPoolItemToDay(touchDragPoolId);
       }
       touchDragPoolId = null;
-      touchMoved = false;
-    }
-
-    function sortDayByTime() {
-      const list = itinerary[activeDay] || [];
-      if (list.length < 2) return;
-      list.sort((a, b) => {
-        const parseStartMins = (str) => {
-          const match = (str || '').match(/(\d{1,2}):(\d{2})/);
-          return match ? parseInt(match[1], 10) * 60 + parseInt(match[2], 10) : 9999;
-        };
-        return parseStartMins(a.time) - parseStartMins(b.time);
-      });
-      saveAllState();
-      renderTimeline();
-      showToast(`已依時間順序排列 Day ${activeDay} 並重算交通路線`);
     }
 
     function addPoolItemToDay(poolId) {
-      const poolItem = RECOMMENDED_POOL.find(p => p.id === poolId);
-      if (!poolItem) return;
+      const item = RECOMMENDED_POOL.find(p => p.id === poolId);
+      if (!item) return;
+      if (!itinerary[activeDay]) itinerary[activeDay] = [];
 
-      const newItem = {
-        id: 'item-' + Date.now(),
-        time: poolItem.defaultTime,
-        title: `${poolItem.icon} ${poolItem.title}`,
-        location: poolItem.location,
-        mapQuery: poolItem.mapQuery,
-        coords: poolItem.coords,
-        zone: poolItem.zone,
-        note: poolItem.note,
-        badge: poolItem.category === 'food' ? '美食推薦' : '推薦景點'
-      };
+      itinerary[activeDay].push({
+        id: 'item-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        time: item.defaultTime || '14:00 - 16:00',
+        title: `${item.icon} ${item.title}`,
+        location: item.location,
+        mapQuery: item.mapQuery,
+        coords: item.coords,
+        zone: item.zone,
+        note: item.note,
+        badge: item.category === 'food' ? '美食推薦' : '必訪景點'
+      });
 
-      itinerary[activeDay].push(newItem);
       saveAllState();
       renderDayTabs();
       renderTimeline();
-      showToast(`已將「${poolItem.title}」加入 Day ${activeDay}`);
+      showToast(`已將「${item.title}」加入 Day ${activeDay}`);
     }
 
-    function moveItem(index, direction) {
+    function moveItem(idx, delta) {
       const list = itinerary[activeDay];
-      const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= list.length) return;
-      [list[index], list[targetIndex]] = [list[targetIndex], list[index]];
+      if (!list) return;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
       saveAllState();
       renderTimeline();
     }
 
     function removeItem(itemId) {
-      itinerary[activeDay] = itinerary[activeDay].filter(item => item.id !== itemId);
+      if (!itinerary[activeDay]) return;
+      itinerary[activeDay] = itinerary[activeDay].filter(i => i.id !== itemId);
       saveAllState();
       renderDayTabs();
       renderTimeline();
-      showToast('已從行程移除');
+      showToast('已移除該行程');
     }
+
+    function sortDayByTime() {
+      const list = itinerary[activeDay];
+      if (!list || list.length < 2) {
+        showToast('目前項目無需重新排序');
+        return;
+      }
+      list.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      saveAllState();
+      renderTimeline();
+      showToast('已依時間先後自動排序並重算路線');
+    }
+
+    // -------------------- 5.6 CUSTOM ITEM MODAL, AUTOCOMPLETE & MINI-MAP --------------------
+    let miniMapDebounceTimer = null;
 
     function openAddCustomModal() {
       document.getElementById('itemModalTitle').textContent = `新增 Day ${activeDay} 自訂行程`;
@@ -1563,162 +1654,151 @@
       document.getElementById('editItemLocation').value = '';
       document.getElementById('editItemNote').value = '';
       document.getElementById('placeAutocompleteDropdown').classList.add('hidden');
-      updateMiniMapEmbed('Furama City Centre Singapore', '輸入景點或餐廳名稱即可自動定位小地圖');
+      updateMiniMapFrame('Furama City Centre Singapore', '輸入關鍵字即可預覽新加坡小地圖位置');
       document.getElementById('itemModal').classList.remove('hidden');
     }
 
     function openEditItemModal(itemId) {
-      const item = itinerary[activeDay].find(i => i.id === itemId);
+      const item = (itinerary[activeDay] || []).find(i => i.id === itemId);
       if (!item) return;
-      document.getElementById('itemModalTitle').textContent = '編輯行程時間與備註';
+      document.getElementById('itemModalTitle').textContent = `編輯 Day ${activeDay} 行程`;
       document.getElementById('editItemId').value = item.id;
-      document.getElementById('editItemTime').value = item.time;
-      document.getElementById('editItemTitle').value = item.title;
+      document.getElementById('editItemTime').value = item.time || '';
+      document.getElementById('editItemTitle').value = item.title || '';
       document.getElementById('editItemLocation').value = item.location || '';
       document.getElementById('editItemNote').value = item.note || '';
       document.getElementById('placeAutocompleteDropdown').classList.add('hidden');
-      updateMiniMapEmbed(item.location || item.title, `目前定位：${item.location || item.title}`);
+      updateMiniMapFrame(item.location || item.title, `📍 ${item.location || item.title}`);
       document.getElementById('itemModal').classList.remove('hidden');
     }
 
-    // Google-Maps-like Live Keyword Search & Mini-Map Preview Engine
-    let miniMapDebounceTimer = null;
-
-    function handleLocationSearchInput(rawVal) {
-      const query = (rawVal || '').trim().toLowerCase();
+    function handleLocationSearchInput(query) {
       const dropdown = document.getElementById('placeAutocompleteDropdown');
-
-      if (!query) {
+      const q = (query || '').trim().toLowerCase();
+      if (!q) {
         dropdown.classList.add('hidden');
         return;
       }
 
       const matches = SG_LANDMARK_DATABASE.filter(entry =>
-        entry.name.toLowerCase().includes(query) ||
-        entry.address.toLowerCase().includes(query) ||
-        entry.keywords.some(kw => kw.includes(query) || query.includes(kw))
+        entry.name.toLowerCase().includes(q) ||
+        entry.address.toLowerCase().includes(q) ||
+        entry.keywords.some(kw => kw.includes(q) || q.includes(kw))
       ).slice(0, 6);
 
-      let html = matches.map((m, idx) => `
-        <button type="button" onclick="selectSuggestedPlace(${SG_LANDMARK_DATABASE.indexOf(m)})"
-                class="w-full text-left px-3 py-2.5 hover:bg-teal-50 transition flex items-start justify-between gap-2">
-          <div>
-            <p class="text-xs sm:text-sm font-bold text-marina-900">📍 ${m.name}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">${m.address}</p>
+      if (matches.length === 0) {
+        dropdown.innerHTML = `
+          <div class="p-3 text-xs text-slate-500">
+            找不到內建快速建議，可直接點擊右側<b>「定位預覽」</b>搜尋「${query}」的新加坡地圖位置。
           </div>
-          <span class="text-[10px] bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded-full shrink-0">套用定位</span>
-        </button>
-      `).join('');
-
-      // Always offer direct Google Maps search option for any custom keyword
-      html += `
-        <button type="button" onclick="searchCustomKeywordOnMiniMap()"
-                class="w-full text-left px-3 py-2.5 bg-blue-50/70 hover:bg-blue-100 transition flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-blue-800">🔎 直接在新加坡小地圖搜尋「${rawVal.trim()}」</span>
-          <span class="text-[11px] text-blue-700 font-bold shrink-0">預覽 ➔</span>
-        </button>
-      `;
-
-      dropdown.innerHTML = html;
+        `;
+      } else {
+        dropdown.innerHTML = matches.map((m, idx) => `
+          <button type="button" onclick="selectAutocompletePlace(${idx}, '${encodeURIComponent(q)}')"
+                  class="w-full text-left px-3 py-2.5 hover:bg-teal-50 transition flex flex-col gap-0.5">
+            <span class="font-bold text-xs sm:text-sm text-marina-900">📍 ${m.name}</span>
+            <span class="text-[11px] text-slate-500 truncate">${m.address} ・ 🚇 ${m.mrt}</span>
+          </button>
+        `).join('');
+      }
       dropdown.classList.remove('hidden');
       scheduleMiniMapUpdate();
     }
 
-    function selectSuggestedPlace(dbIndex) {
-      const entry = SG_LANDMARK_DATABASE[dbIndex];
-      if (!entry) return;
-      document.getElementById('editItemTitle').value = entry.name;
-      document.getElementById('editItemLocation').value = entry.address;
-      document.getElementById('placeAutocompleteDropdown').classList.add('hidden');
-      updateMiniMapEmbed(entry.address, `已定位：${entry.name}（最近地鐵：${entry.mrt}）`);
-    }
+    function selectAutocompletePlace(matchIdx, encodedQuery) {
+      const q = decodeURIComponent(encodedQuery).toLowerCase();
+      const matches = SG_LANDMARK_DATABASE.filter(entry =>
+        entry.name.toLowerCase().includes(q) ||
+        entry.address.toLowerCase().includes(q) ||
+        entry.keywords.some(kw => kw.includes(q) || q.includes(kw))
+      ).slice(0, 6);
 
-    function searchCustomKeywordOnMiniMap() {
-      const titleVal = document.getElementById('editItemTitle').value.trim();
-      const locVal = document.getElementById('editItemLocation').value.trim();
-      if (!locVal && titleVal) {
-        document.getElementById('editItemLocation').value = `${titleVal}, Singapore`;
-      }
+      const selected = matches[matchIdx];
+      if (!selected) return;
+
+      document.getElementById('editItemTitle').value = selected.name;
+      document.getElementById('editItemLocation').value = selected.address;
       document.getElementById('placeAutocompleteDropdown').classList.add('hidden');
-      triggerMiniMapPreview();
+      updateMiniMapFrame(selected.address, `📍 已定位：${selected.name}`);
     }
 
     function scheduleMiniMapUpdate() {
       clearTimeout(miniMapDebounceTimer);
-      miniMapDebounceTimer = setTimeout(() => {
-        triggerMiniMapPreview();
-      }, 650);
+      miniMapDebounceTimer = setTimeout(triggerMiniMapPreview, 650);
     }
 
     function triggerMiniMapPreview() {
-      const titleVal = document.getElementById('editItemTitle').value.trim();
-      const locVal = document.getElementById('editItemLocation').value.trim();
-      const searchTarget = locVal || (titleVal ? `${titleVal} Singapore` : 'Singapore');
-      updateMiniMapEmbed(searchTarget, `小地圖預覽：${titleVal || locVal || '新加坡'}`);
+      const loc = document.getElementById('editItemLocation').value.trim();
+      const title = document.getElementById('editItemTitle').value.trim();
+      const searchText = loc || title;
+      if (!searchText) return;
+      const queryWithCountry = searchText.toLowerCase().includes('singapore') ? searchText : `${searchText} Singapore`;
+      updateMiniMapFrame(queryWithCountry, `📍 預覽位置：${searchText}`);
     }
 
-    function updateMiniMapEmbed(queryText, statusLabel) {
-      const encoded = encodeURIComponent(queryText);
+    function updateMiniMapFrame(queryStr, statusLabel) {
+      const encoded = encodeURIComponent(queryStr);
       const iframe = document.getElementById('miniMapIframe');
-      const statusEl = document.getElementById('miniMapStatusText');
       const extLink = document.getElementById('miniMapExternalLink');
-
-      if (iframe) {
-        iframe.src = `https://maps.google.com/maps?q=${encoded}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-      }
-      if (statusEl && statusLabel) {
-        statusEl.textContent = `🗺️ ${statusLabel}`;
-      }
-      if (extLink) {
-        extLink.href = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
-      }
+      const statusEl = document.getElementById('miniMapStatusText');
+      if (iframe) iframe.src = `https://maps.google.com/maps?q=${encoded}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      if (extLink) extLink.href = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+      if (statusEl) statusEl.textContent = statusLabel;
     }
 
     function saveItineraryItem(e) {
       e.preventDefault();
-      const id = document.getElementById('editItemId').value;
+      const editId = document.getElementById('editItemId').value;
       const time = document.getElementById('editItemTime').value.trim();
       const title = document.getElementById('editItemTitle').value.trim();
       const location = document.getElementById('editItemLocation').value.trim();
       const note = document.getElementById('editItemNote').value.trim();
-      const meta = enrichLocationMetadata(title, location);
-      const mapQuery = encodeURIComponent(`${title} ${location || 'Singapore'}`);
 
-      if (id) {
-        const idx = itinerary[activeDay].findIndex(i => i.id === id);
+      if (!title) return;
+
+      const meta = enrichLocationMetadata(title, location);
+      const queryBase = location || (title.toLowerCase().includes('singapore') ? title : `${title} Singapore`);
+      const mapQuery = encodeURIComponent(queryBase);
+
+      if (!itinerary[activeDay]) itinerary[activeDay] = [];
+
+      if (editId) {
+        const idx = itinerary[activeDay].findIndex(i => i.id === editId);
         if (idx !== -1) {
           itinerary[activeDay][idx] = {
             ...itinerary[activeDay][idx],
             time,
             title,
             location,
-            note,
             mapQuery,
+            coords: meta.coords,
             zone: meta.zone,
-            coords: meta.coords
+            note
           };
         }
+        showToast('已更新行程並重新計算路線');
       } else {
         itinerary[activeDay].push({
           id: 'custom-' + Date.now(),
-          time,
+          time: time || '14:00 - 16:00',
           title,
-          location: location || 'Singapore',
+          location,
           mapQuery,
-          zone: meta.zone,
           coords: meta.coords,
+          zone: meta.zone,
           note,
           badge: '自訂行程'
         });
+        showToast(`已新增至 Day ${activeDay} 並推算交通路線`);
       }
 
       saveAllState();
+      closeModal('itemModal');
       renderDayTabs();
       renderTimeline();
-      closeModal('itemModal');
-      showToast('行程已更新並自動推算交通路線');
     }
 
+    // -------------------- 5.7 RESET & LINE SYNC CODE --------------------
     function openResetModal() {
       document.getElementById('resetModal').classList.remove('hidden');
     }
@@ -1726,13 +1806,12 @@
     function confirmResetItinerary() {
       itinerary = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
       saveAllState();
+      closeModal('resetModal');
       renderDayTabs();
       renderTimeline();
-      closeModal('resetModal');
-      showToast('已重設回預設行程');
+      showToast('已還原為預設 5 天 4 夜行程');
     }
 
-    // Family LINE Sync Code (Base64 UTF-8 Safe Encode/Decode)
     function openSyncModal() {
       document.getElementById('importSyncTextarea').value = '';
       document.getElementById('syncModal').classList.remove('hidden');
@@ -1741,109 +1820,145 @@
     function copyItinerarySyncCode() {
       try {
         const jsonStr = JSON.stringify(itinerary);
-        const encoded = 'SGTRIP:' + btoa(unescape(encodeURIComponent(jsonStr)));
+        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+        const syncCode = `SGTRIP:${encoded}`;
+
         const tempInput = document.createElement('textarea');
-        tempInput.value = encoded;
+        tempInput.value = syncCode;
         document.body.appendChild(tempInput);
         tempInput.select();
         document.execCommand('copy');
         document.body.removeChild(tempInput);
 
         const btnText = document.getElementById('copySyncBtnText');
-        btnText.textContent = '已複製！請至 LINE 貼上';
-        showToast('已複製行程同步碼，快貼到家庭群組吧！');
+        btnText.textContent = '已複製！快貼到 LINE 群組';
+        showToast('已複製行程同步碼');
         setTimeout(() => { btnText.textContent = '一鍵複製行程同步碼'; }, 2500);
       } catch (err) {
-        showToast('產生同步碼失敗，請重試');
+        showToast('同步碼產生失敗，請稍後再試');
       }
     }
 
     function applyItinerarySyncCode() {
       const raw = (document.getElementById('importSyncTextarea').value || '').trim();
-      const cleanToken = raw.replace(/^[\s\S]*?(SGTRIP:[A-Za-z0-9+/=]+)[\s\S]*$/, '$1');
-      if (!cleanToken.startsWith('SGTRIP:')) {
-        showToast('⚠️ 同步碼格式不正確，請確認有完整複製');
+      const match = raw.match(/SGTRIP:([A-Za-z0-9+/=]+)/);
+      if (!match) {
+        showToast('⚠️ 找不到有效的 SGTRIP:... 同步碼');
         return;
       }
       try {
-        const base64 = cleanToken.slice(7);
-        const decodedJson = decodeURIComponent(escape(atob(base64)));
+        const decodedJson = decodeURIComponent(escape(atob(match[1])));
         const parsed = JSON.parse(decodedJson);
-        if (!parsed || typeof parsed !== 'object' || !parsed[1]) {
-          throw new Error('Invalid structure');
+        if (parsed && typeof parsed === 'object' && parsed[1]) {
+          itinerary = parsed;
+          saveAllState();
+          closeModal('syncModal');
+          renderDayTabs();
+          renderTimeline();
+          showToast('✓ 已成功同步家人最新行程！');
+        } else {
+          showToast('⚠️ 同步碼格式不完整');
         }
-        itinerary = parsed;
-        saveAllState();
-        renderDayTabs();
-        renderTimeline();
-        closeModal('syncModal');
-        showToast('🎉 已成功同步最新 5 天行程與交通路線！');
       } catch (err) {
-        showToast('⚠️ 同步碼解析失敗，請確認未遺漏任何字元');
+        showToast('⚠️ 同步碼解析失敗，請確認有完整複製');
       }
     }
 
     // -------------------- 6. RESTAURANTS & MENUS --------------------
     function renderRestaurants() {
       const container = document.getElementById('restaurantCardsContainer');
+      if (!container) return;
+
       container.innerHTML = RESTAURANTS_DATA.map(rest => `
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
           <div class="space-y-3">
             <div>
               <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold ${rest.tagColor} mb-1.5">${rest.tag}</span>
-              <h3 class="text-lg font-black text-marina-900 leading-snug">${rest.name}</h3>
+              <h3 class="text-base sm:text-lg font-black text-marina-900 leading-snug">${rest.name}</h3>
             </div>
 
-            <div class="text-xs sm:text-sm text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-xs space-y-1 text-slate-600">
               <p><b>📍 地址：</b>${rest.location}</p>
               <p><b>🕒 營業：</b>${rest.hours}</p>
               <p><b>📞 電話：</b><a href="tel:${rest.phone.replace(/\s+/g, '')}" class="text-teal-700 font-bold underline">${rest.phone}</a></p>
+              <p><b>💵 預算：</b><span class="text-amber-800 font-bold">${rest.avgCost}</span></p>
             </div>
 
-            <!-- Reservation Rules -->
             <div>
-              <h4 class="text-xs font-black text-amber-800 uppercase tracking-wider mb-1">📌 訂位與用餐須知</h4>
-              <ul class="text-xs sm:text-sm text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
+              <h4 class="text-xs font-black text-marina-900 uppercase tracking-wider mb-1.5">📋 訂位與排隊攻略</h4>
+              <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside bg-amber-50/60 p-2.5 rounded-xl border border-amber-100">
                 ${rest.bookingInfo.map(info => `<li>${info}</li>`).join('')}
               </ul>
             </div>
 
-            <!-- Signature Menu -->
             <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <h4 class="text-xs font-black text-teal-800 uppercase tracking-wider">🍴 必點招牌菜單參考</h4>
-                <span class="text-xs font-bold text-slate-500">${rest.avgCost}</span>
-              </div>
+              <h4 class="text-xs font-black text-marina-900 uppercase tracking-wider mb-1.5">🍽️ 家庭必點推薦菜單（2026 最新價目）</h4>
               <div class="space-y-2">
                 ${rest.menu.map(m => `
-                  <div class="p-2.5 rounded-xl bg-teal-50/50 border border-teal-100">
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                     <div class="flex items-center justify-between gap-2">
                       <span class="font-bold text-xs sm:text-sm text-marina-900">${m.item}</span>
-                      <span class="font-black text-xs text-teal-800 shrink-0">${m.price}</span>
+                      <span class="shrink-0 font-black text-xs text-resort-teal bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">${m.price}</span>
                     </div>
-                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${m.desc}</p>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">${m.desc}</p>
                   </div>
                 `).join('')}
               </div>
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-100 space-y-2">
-            <div class="grid grid-cols-2 gap-2">
-              <a href="${rest.menuUrl}" target="_blank" rel="noopener noreferrer"
-                 class="py-2.5 px-3 rounded-xl bg-resort-teal hover:bg-resort-tealDark text-white text-xs sm:text-sm font-bold text-center shadow-xs transition flex items-center justify-center gap-1">
-                <span>${rest.menuUrlLabel}</span>
-              </a>
-              <a href="https://www.google.com/maps/search/?api=1&query=${rest.googleMenuQuery}" target="_blank" rel="noopener noreferrer"
-                 class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold text-center transition flex items-center justify-center gap-1">
-                <span>📸 Google 地圖菜單/照片</span>
-              </a>
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+            <a href="${rest.menuUrl}" target="_blank" rel="noopener noreferrer"
+               class="py-2.5 px-3 rounded-xl bg-resort-teal hover:bg-resort-tealDark text-white font-bold text-xs text-center shadow-xs transition">
+              ${rest.menuUrlLabel}
+            </a>
+            <a href="https://www.google.com/maps/search/?api=1&query=${rest.googleMenuQuery}" target="_blank" rel="noopener noreferrer"
+               class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs text-center border border-amber-300 transition">
+              📸 Google 地圖菜單 / 照片
+            </a>
             <a href="https://www.google.com/maps/search/?api=1&query=${rest.mapQuery}" target="_blank" rel="noopener noreferrer"
-               class="block w-full py-2.5 px-3 rounded-xl bg-marina-900 hover:bg-marina-800 text-white text-xs sm:text-sm font-bold text-center transition">
-              🗺️ 開啟 Google 地圖導航
+               class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-marina-900 hover:bg-marina-800 text-white font-bold text-xs text-center transition">
+              📍 開啟 Google 地圖位置與導航
             </a>
           </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------- 6.5 TRAVEL TIPS & GUIDES --------------------
+    function filterTips(category) {
+      tipFilter = category;
+      document.querySelectorAll('.tip-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-400', 'text-marina-900');
+        btn.classList.add('bg-white/15', 'text-white');
+      });
+      const activeBtn = document.getElementById(`tipFilter-${category}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white/15', 'text-white');
+        activeBtn.classList.add('bg-amber-400', 'text-marina-900');
+      }
+      renderTips();
+    }
+
+    function renderTips() {
+      const container = document.getElementById('tipsContainer');
+      if (!container) return;
+      const filtered = TRAVEL_TIPS_DATA.filter(t => tipFilter === 'all' || t.category === tipFilter);
+
+      container.innerHTML = filtered.map(card => `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold ${card.badgeColor} mb-1.5">${card.badge}</span>
+            <h3 class="text-base sm:text-lg font-black text-marina-900 leading-snug">${card.title}</h3>
+          </div>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            ${card.items.map(point => `
+              <li class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                <span class="text-resort-teal font-black mt-0.5 shrink-0">•</span>
+                <span>${point}</span>
+              </li>
+            `).join('')}
+          </ul>
         </div>
       `).join('');
     }
